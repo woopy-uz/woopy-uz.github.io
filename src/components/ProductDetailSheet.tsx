@@ -7,6 +7,7 @@ import {
   Heart,
   Image as ImageIcon,
   Instagram,
+  Plus,
   Ruler,
   Send,
   Share2,
@@ -24,7 +25,7 @@ import { useCart } from '@/context/CartContext';
 import { useShopper } from '@/context/ShopperContext';
 import { buildInstagramDirectUrl, buildTelegramUrl } from '@/lib/attribution';
 import { resolveAssetUrl } from '@/lib/assets';
-import { getAmbientAura } from '@/lib/shopperHelpers';
+import { findCompanionProducts, getAmbientAura } from '@/lib/shopperHelpers';
 import { hapticTap } from '@/lib/telegram';
 import { MotionSheet } from './MotionSheet';
 import { OrthoPhotoStage, type OrthoPinId } from './OrthoPhotoStage';
@@ -37,17 +38,22 @@ const PIN_FEATURE_MAP: Record<string, OrthoPinId> = {
 
 interface ProductDetailSheetProps {
   product: Product | null;
+  allProducts?: Product[];
   settings: StoreSettings | null;
   onClose: () => void;
   onOpenSizeFinder: () => void;
   onOpenCart: () => void;
+  onSelectProduct?: (product: Product) => void;
 }
 
 export function ProductDetailSheet({
   product,
+  allProducts = [],
   settings,
   onClose,
   onOpenSizeFinder,
+  onOpenCart,
+  onSelectProduct,
 }: ProductDetailSheetProps) {
   const { locale, t, formatPrice, pickText } = useLocale();
   const { addItem, getItemQty } = useCart();
@@ -110,6 +116,9 @@ export function ProductDetailSheet({
     product && currentSizeObj ? getItemQty(product.id, currentSizeObj.euSize) : 0;
   const ambientAura = product ? getAmbientAura(product.slug, product.category) : undefined;
   const discount = product ? getDiscountInfo(product.priceUzs, product.oldPriceUzs) : null;
+  const companions = product
+    ? findCompanionProducts(product, allProducts, selectedSize, 3)
+    : [];
 
   const handleAdd = () => {
     if (!product || !currentSizeObj || currentSizeObj.stockQty <= 0) return;
@@ -802,6 +811,108 @@ export function ProductDetailSheet({
                       </div>
                     )}
                   </div>
+
+                  {/* Pair-With Companion Strip: matching tights/socks & care kit */}
+                  {companions.length > 0 && (
+                    <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-3.5 space-y-2.5">
+                      <div>
+                        <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ink-primary)]">
+                          <Sparkles className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                          <span>{t.pairWithTitle}</span>
+                        </div>
+                        <p className="text-[11.5px] text-[var(--ink-muted)] mt-0.5">
+                          {t.pairWithSubtitle}
+                        </p>
+                      </div>
+
+                      <div className="space-y-2">
+                        {companions.map(({ product: comp, recommendedSize, exactSizeMatch }) => {
+                          const compTitle = pickText(comp.titleRu, comp.titleUz);
+                          const compCover = resolveAssetUrl(
+                            comp.images[0] || '/demo-shoes/papi-socks-set.jpg',
+                          );
+                          const compQtyInCart = getItemQty(comp.id, recommendedSize);
+
+                          return (
+                            <div
+                              key={comp.id}
+                              className="flex items-center gap-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] p-2"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => onSelectProduct?.(comp)}
+                                className="flex flex-1 min-w-0 items-center gap-2.5 text-left"
+                              >
+                                <img
+                                  src={compCover}
+                                  alt={compTitle}
+                                  className="h-12 w-12 shrink-0 rounded-xl object-cover bg-[#F6F2EA]"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-[12px] font-semibold text-[var(--ink-primary)] truncate">
+                                    {compTitle}
+                                  </div>
+                                  <div className="mt-0.5 flex items-center gap-1.5 flex-wrap tabular-nums">
+                                    <span className="text-[12px] font-bold text-[var(--accent-gold)]">
+                                      {formatPrice(comp.priceUzs)}
+                                    </span>
+                                    <span className="text-[10.5px] text-[var(--ink-muted)]">
+                                      {recommendedSize === 0
+                                        ? t.oneSizeLabel
+                                        : `${recommendedSize} EU`}
+                                    </span>
+                                    {exactSizeMatch && (
+                                      <span className="rounded-full bg-[var(--accent-sage-soft)] px-1.5 py-0.5 text-[9.5px] font-semibold text-[var(--accent-sage)]">
+                                        {t.pairWithMatchSize}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  hapticTap('medium');
+                                  addItem(comp, recommendedSize);
+                                  showToast({
+                                    title: t.addedToCart,
+                                    subtitle:
+                                      recommendedSize === 0
+                                        ? compTitle
+                                        : `${compTitle} · ${recommendedSize} EU`,
+                                    image: compCover,
+                                    actionLabel: t.navCart,
+                                    onAction: () => {
+                                      onClose();
+                                      onOpenCart();
+                                    },
+                                  });
+                                }}
+                                className={`shrink-0 inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors ${
+                                  compQtyInCart > 0
+                                    ? 'bg-[var(--accent-sage)] text-white'
+                                    : 'bg-[var(--ink-primary)] text-white hover:opacity-92'
+                                }`}
+                              >
+                                {compQtyInCart > 0 ? (
+                                  <>
+                                    <Check className="h-3 w-3" />
+                                    <span>{compQtyInCart}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Plus className="h-3 w-3" />
+                                    <span>{t.pairWithAddLabel}</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Secondary action: Telegram quick question */}
                   <a

@@ -2,9 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { Product } from '@shared/types';
 import {
   computeFreeDeliveryProgress,
+  findCompanionProducts,
   formatUzPhone,
   getAmbientAura,
+  hasActiveDiscount,
+  matchesCapsuleFilter,
+  normalizeChildProfiles,
   syncCartEntries,
+  upsertChildProfileList,
   type SyncableCartItem,
 } from '../src/lib/shopperHelpers';
 import { buildInstagramDirectUrl } from '../src/lib/attribution';
@@ -175,5 +180,89 @@ describe('discount helpers (% and UZS amount)', () => {
     const cleared = applyDiscountToBasePrice(500000, 'percent', 0);
     expect(cleared.priceUzs).toBe(500000);
     expect(cleared.oldPriceUzs).toBeNull();
+  });
+});
+
+describe('multi-child foot profiles', () => {
+  it('migrates legacy single child profile cleanly', () => {
+    const migrated = normalizeChildProfiles(null, { footCm: 15.2, euSize: 25 });
+    expect(migrated).toHaveLength(1);
+    expect(migrated[0]).toMatchObject({ id: 'child-1', footCm: 15.2, euSize: 25 });
+  });
+
+  it('supports adding, updating, and capping up to 3 child profiles', () => {
+    const r1 = upsertChildProfileList([], { name: 'Али', footCm: 14.5, euSize: 24 });
+    const r2 = upsertChildProfileList(r1.profiles, { name: 'Малика', footCm: 22.8, euSize: 36 });
+    const r3 = upsertChildProfileList(r2.profiles, { name: 'Тимур', footCm: 18.0, euSize: 30 });
+    expect(r3.profiles).toHaveLength(3);
+
+    const updated = upsertChildProfileList(r3.profiles, {
+      id: r1.activeId,
+      name: 'Али (вырос)',
+      footCm: 15.1,
+      euSize: 25,
+    });
+    expect(updated.profiles).toHaveLength(3);
+    expect(updated.profiles[0]).toMatchObject({ name: 'Али (вырос)', euSize: 25 });
+
+    // Capped at 3 when inserting a 4th
+    const r4 = upsertChildProfileList(updated.profiles, { name: 'Четвёртый', footCm: 24.0, euSize: 39 });
+    expect(r4.profiles).toHaveLength(3);
+    expect(r4.profiles[2].name).toBe('Четвёртый');
+  });
+});
+
+describe('capsules, discount filter & pair-with companions', () => {
+  const babySandal = mockProduct({
+    id: 1,
+    category: 'sandals',
+    oldPriceUzs: 600000,
+    sizes: [{ euSize: 22, insoleCm: 14.0, stockQty: 3 }],
+  });
+  const teenSneaker = mockProduct({
+    id: 2,
+    category: 'sneakers',
+    sizes: [{ euSize: 36, insoleCm: 23.3, stockQty: 2 }],
+  });
+  const tights36 = mockProduct({
+    id: 3,
+    category: 'tights_socks',
+    sizes: [
+      { euSize: 24, insoleCm: 15.2, stockQty: 2 },
+      { euSize: 36, insoleCm: 23.3, stockQty: 4 },
+    ],
+  });
+  const careKit = mockProduct({
+    id: 4,
+    category: 'accessories',
+    sizes: [{ euSize: 0, insoleCm: 0, stockQty: 8 }],
+  });
+
+  it('filters products accurately for discount and age/season capsules', () => {
+    expect(hasActiveDiscount(babySandal)).toBe(true);
+    expect(hasActiveDiscount(teenSneaker)).toBe(false);
+
+    expect(matchesCapsuleFilter(babySandal, 'first_steps')).toBe(true);
+    expect(matchesCapsuleFilter(teenSneaker, 'first_steps')).toBe(false);
+    expect(matchesCapsuleFilter(teenSneaker, 'school_teen')).toBe(true);
+    expect(matchesCapsuleFilter(tights36, 'tights_socks')).toBe(true);
+    expect(matchesCapsuleFilter(tights36, 'school_teen')).toBe(false);
+  });
+
+  it('recommends matching-size tights/socks + care kit companions for shoes', () => {
+    const companions = findCompanionProducts(
+      teenSneaker,
+      [babySandal, teenSneaker, tights36, careKit],
+      36,
+    );
+    expect(companions).toHaveLength(2);
+    expect(companions[0].product.id).toBe(3);
+    expect(companions[0].recommendedSize).toBe(36);
+    expect(companions[0].exactSizeMatch).toBe(true);
+    expect(companions[1].product.id).toBe(4);
+    expect(companions[1].recommendedSize).toBe(0);
+
+    // Non-shoe items don't show shoe companions
+    expect(findCompanionProducts(tights36, [teenSneaker, careKit], 36)).toHaveLength(0);
   });
 });

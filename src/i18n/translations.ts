@@ -194,6 +194,58 @@ export interface Translations {
   fitStatusSnug: string;
   fitStatusPerfect: string;
   fitStatusRoomy: string;
+  announcementStripText: string;
+  onlyDiscountsLabel: string;
+  onlyMySizeLabel: string;
+  myChildrenLabel: string;
+  addChildLabel: string;
+  childNameLabel: string;
+  childNamePlaceholder: string;
+  defaultChildPrefix: string;
+  saveAsNewChildLabel: string;
+  quickAddLabel: string;
+  fewPairsLeftLabel: string;
+  compareButtonLabel: string;
+  compareTitle: string;
+  compareSubtitle: string;
+  compareClearLabel: string;
+  compareMaxReached: string;
+  compareAddedToast: string;
+  compareRemovedToast: string;
+  compareEmptyHint: string;
+  compareOpenModel: string;
+  compareRows: {
+    price: string;
+    savings: string;
+    ortho: string;
+    upper: string;
+    lining: string;
+    sizes: string;
+  };
+  pairWithTitle: string;
+  pairWithSubtitle: string;
+  pairWithAddLabel: string;
+  pairWithMatchSize: string;
+  sizeTabCalculator: string;
+  sizeTabChart: string;
+  sizeChartEuCol: string;
+  sizeChartInsoleCol: string;
+  sizeChartAgeCol: string;
+  sizeChartTapHint: string;
+  sizeChartFooterBtn: string;
+  capsulesHeading: string;
+  capsulesSubheading: string;
+  capsuleResetLabel: string;
+  capsules: {
+    first_steps: { badge: string; title: string; subtitle: string; cta: string };
+    school_teen: { badge: string; title: string; subtitle: string; cta: string };
+    tights_socks: { badge: string; title: string; subtitle: string; cta: string };
+  };
+  faqTitle: string;
+  faqSubtitle: string;
+  faqOpenSizeFinder: string;
+  faqItems: Array<{ q: string; a: string; hasSizeFinderCta?: boolean }>;
+  scrollToTopLabel: string;
 }
 
 export const TRANSLATIONS: Record<Locale, Translations> = {
@@ -460,6 +512,91 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     fitStatusSnug: 'Впритык — советуем размер побольше',
     fitStatusPerfect: 'Идеальный ортопедический запас',
     fitStatusRoomy: 'Большой запас (на вырост / тёплый носок)',
+    announcementStripText: 'Оригинал из Турции · Размеры 18–39 EU · Примерка 2 размеров в Ташкенте · @woopy.uz',
+    onlyDiscountsLabel: 'Скидки',
+    onlyMySizeLabel: 'Мой размер',
+    myChildrenLabel: 'Мои дети',
+    addChildLabel: 'Ещё ребёнок',
+    childNameLabel: 'Имя или метка ребёнка (необязательно)',
+    childNamePlaceholder: 'Например: Али, Малика или Старший',
+    defaultChildPrefix: 'Ребёнок',
+    saveAsNewChildLabel: 'Сохранить как новый профиль',
+    quickAddLabel: 'В корзину',
+    fewPairsLeftLabel: 'Осталось мало',
+    compareButtonLabel: 'Сравнить',
+    compareTitle: 'Сравнение моделей',
+    compareSubtitle: 'Сравните ортопедию, материалы, размеры и выгоду рядом.',
+    compareClearLabel: 'Очистить',
+    compareMaxReached: 'Можно сравнить до 3 моделей одновременно',
+    compareAddedToast: 'Добавлено к сравнению',
+    compareRemovedToast: 'Убрано из сравнения',
+    compareEmptyHint: 'Нажмите значок весов на 2–3 карточках, чтобы сравнить пары рядом.',
+    compareOpenModel: 'Открыть пару',
+    compareRows: {
+      price: 'Цена',
+      savings: 'Скидка',
+      ortho: 'Ортопедия',
+      upper: 'Верх',
+      lining: 'Подкладка',
+      sizes: 'Размеры в наличии',
+    },
+    pairWithTitle: 'Идеально в пару',
+    pairWithSubtitle: 'Колготки, носочки и уход к этой модели в один клик',
+    pairWithAddLabel: 'Добавить',
+    pairWithMatchSize: 'В ваш размер',
+    sizeTabCalculator: 'Калькулятор',
+    sizeTabChart: 'Таблица 18–39 EU',
+    sizeChartEuCol: 'EU',
+    sizeChartInsoleCol: 'Стелька',
+    sizeChartAgeCol: 'Возраст',
+    sizeChartTapHint: 'Нажмите на строку, чтобы сразу показать модели этого размера',
+    sizeChartFooterBtn: 'Таблица 18–39 EU',
+    capsulesHeading: 'Капсулы Woopy Papi',
+    capsulesSubheading: 'Быстрый вход по возрасту и сезону',
+    capsuleResetLabel: 'Показать всю коллекцию',
+    capsules: {
+      first_steps: {
+        badge: '18–25 EU',
+        title: 'Первые шаги',
+        subtitle: 'Высокий жёсткий задник и мягкий супинатор для уверенной опоры',
+        cta: 'Смотреть малышовые',
+      },
+      school_teen: {
+        badge: '31–39 EU',
+        title: 'Школа и подростки',
+        subtitle: 'Лёгкие кожаные кроссовки, туфли и тёплые ботинки до 39 размера',
+        cta: 'Открыть старшие',
+      },
+      tights_socks: {
+        badge: 'Хлопок и махра',
+        title: 'Колготки и носки',
+        subtitle: 'Дышащий турецкий трикотаж в рубчик и тёплые модели до 39 EU',
+        cta: 'Перейти в раздел',
+      },
+    },
+    faqTitle: 'Частые вопросы родителей',
+    faqSubtitle: 'Коротко о подборе размера, примерке и оригинальности',
+    faqOpenSizeFinder: 'Открыть калькулятор стопы',
+    faqItems: [
+      {
+        q: 'Какой запас по стельке брать на лето, весну и зиму?',
+        a: 'Ортопеды рекомендуют +0.6 см для летних сандалий, +0.8 см для демисезонных кроссовок и туфель, и +1.0 см для зимней обуви на меху. Наш калькулятор считает этот запас автоматически.',
+        hasSizeFinderCta: true,
+      },
+      {
+        q: 'Можно ли примерить 2 соседних размера при доставке по Ташкенту?',
+        a: 'Да! Напишите в Instagram Direct @woopy.uz выбранную модель и два соседних размера — курьер привезёт обе пары, а вы оплатите только ту, что идеально села.',
+      },
+      {
+        q: 'Это оригинальная турецкая обувь Woopy и Papi?',
+        a: 'Да, мы работаем напрямую с оригинальными турецкими фабриками Woopy и Papi. Вся обувь из 100% натуральной кожи и нубука, с анатомическим супинатором и жёстким задником.',
+      },
+      {
+        q: 'Как ухаживать за нубуком и светлой натуральной кожей?',
+        a: 'Перед первой прогулкой обработайте пару влагозащитным спреем без фтора, а пыль снимайте мягкой креп-щёткой. В разделе «Аксессуары» есть готовый детский набор Woopy Care.',
+      },
+    ],
+    scrollToTopLabel: 'Наверх',
   },
   uz: {
     currency: "so'm",
@@ -724,5 +861,90 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     fitStatusSnug: "Torroq — 1 o'lcham katta olishni tavsiya qilamiz",
     fitStatusPerfect: 'Ideal ortopedik zaxira',
     fitStatusRoomy: "Katta zaxira bilan (qishki paypoq uchun)",
+    announcementStripText: "Turkiya originali · 18–39 EU o'lchamlar · Toshkentda 2 o'lchamni o'lchab ko'rish · @woopy.uz",
+    onlyDiscountsLabel: 'Chegirmalar',
+    onlyMySizeLabel: "Mening o'lchamim",
+    myChildrenLabel: 'Farzandlarim',
+    addChildLabel: 'Yana farzand',
+    childNameLabel: 'Farzand ismi yoki belgisi (ixtiyoriy)',
+    childNamePlaceholder: 'Masalan: Ali, Malika yoki Katta',
+    defaultChildPrefix: 'Farzand',
+    saveAsNewChildLabel: 'Yangi profil sifatida saqlash',
+    quickAddLabel: 'Savatga',
+    fewPairsLeftLabel: 'Kam qoldi',
+    compareButtonLabel: 'Solishtirish',
+    compareTitle: 'Modellarni solishtirish',
+    compareSubtitle: "Ortopediya, materiallar, o'lchamlar va chegirmalarni yonma-yon ko'ring.",
+    compareClearLabel: 'Tozalash',
+    compareMaxReached: 'Bir vaqtda 3 tagacha modelni solishtirish mumkin',
+    compareAddedToast: "Solishtirishga qo'shildi",
+    compareRemovedToast: 'Solishtirishdan olib tashlandi',
+    compareEmptyHint: "Juftlarni yonma-yon solishtirish uchun 2–3 ta kartochkada tarozi belgisini bosing.",
+    compareOpenModel: 'Modelni ochish',
+    compareRows: {
+      price: 'Narx',
+      savings: 'Chegirma',
+      ortho: 'Ortopediya',
+      upper: 'Ustki qism',
+      lining: 'Ichki astar',
+      sizes: "Mavjud o'lchamlar",
+    },
+    pairWithTitle: 'Juftlikka ideal',
+    pairWithSubtitle: "Ushbu modelga mos kolgotki, paypoq va parvarish 1 bosishda",
+    pairWithAddLabel: "Qo'shish",
+    pairWithMatchSize: "O'lchamingizda",
+    sizeTabCalculator: 'Kalkulyator',
+    sizeTabChart: "Jadval 18–39 EU",
+    sizeChartEuCol: 'EU',
+    sizeChartInsoleCol: 'Patak',
+    sizeChartAgeCol: 'Yosh',
+    sizeChartTapHint: "Shu o'lchamdagi modellarni ko'rish uchun qatorni bosing",
+    sizeChartFooterBtn: "Jadval 18–39 EU",
+    capsulesHeading: 'Woopy Papi kapsulalari',
+    capsulesSubheading: "Yosh va mavsum bo'yicha tezkor tanlov",
+    capsuleResetLabel: "Barcha kolleksiyani ko'rish",
+    capsules: {
+      first_steps: {
+        badge: '18–25 EU',
+        title: 'Ilk qadamlar',
+        subtitle: "Ishonchli qadam uchun qattiq orqa qism va yumshoq supinator",
+        cta: "Kichik o'lchamlar",
+      },
+      school_teen: {
+        badge: '31–39 EU',
+        title: "Maktab va o'smirlar",
+        subtitle: "39 o'lchamgacha yengil charm krossovka, tufli va issiq botinkalar",
+        cta: "Katta o'lchamlar",
+      },
+      tights_socks: {
+        badge: 'Paxta va paxmoq',
+        title: 'Kolgotki va paypoqlar',
+        subtitle: "39 EU gacha nafas oluvchi Turkiya trikotaji va issiq modellar",
+        cta: "Bo'limga o'tish",
+      },
+    },
+    faqTitle: "Ota-onalarning ko'p beriladigan savollari",
+    faqSubtitle: "O'lcham tanlash, kiyib ko'rish va sifat haqida qisqacha",
+    faqOpenSizeFinder: "O'lcham kalkulyatorini ochish",
+    faqItems: [
+      {
+        q: "Yoz, bahor va qish uchun patakka qancha zaxira olish kerak?",
+        a: "Ortopedlar yozgi sandallar uchun +0.6 sm, bahor-kuz krossovka va tuflilar uchun +0.8 sm, qishki mo'ynali poyabzal uchun +1.0 sm zaxira tavsiya qiladi. Kalkulyatorimiz buni avtomatik hisoblaydi.",
+        hasSizeFinderCta: true,
+      },
+      {
+        q: "Toshkent bo'ylab yetkazishda 2 ta qo'shni o'lchamni kiyib ko'rish mumkinmi?",
+        a: "Ha! Instagram Direct @woopy.uz ga model va 2 ta qo'shni o'lchamni yozing — kuryer ikkala juftni olib keladi, siz faqat mos kelganini xarid qilasiz.",
+      },
+      {
+        q: "Bu original Turkiya Woopy va Papi poyabzalimi?",
+        a: "Ha, biz bevosita original Turkiya Woopy va Papi fabrikalari bilan ishlaymiz. Barcha modellar 100% tabiiy charm va nubukdan, anatomik supinator va qattiq orqa qism bilan ishlab chiqarilgan.",
+      },
+      {
+        q: "Nubuk va och rangli tabiiy charmni qanday parvarish qilish kerak?",
+        a: "Birinchi kiyishdan oldin ftor-siz suv o'tkazmaydigan sprey seping, changni esa yumshoq cho'tka bilan tozalang. «Aksessuarlar» bo'limida tayyor Woopy Care to'plami mavjud.",
+      },
+    ],
+    scrollToTopLabel: 'Yuqoriga',
   },
 };

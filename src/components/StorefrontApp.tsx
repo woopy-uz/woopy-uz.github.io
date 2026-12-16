@@ -2,21 +2,25 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDownUp,
+  ArrowUp,
   Clock,
   GalleryHorizontalEnd,
   Heart,
   Instagram,
   LayoutGrid,
   MessageCircle,
-  Package,
+  Percent,
   Phone,
+  Plus,
   RefreshCw,
   Ruler,
+  Scale,
   Search,
   Send,
   ShoppingBag,
   SlidersHorizontal,
   Store,
+  Table2,
   X,
 } from 'lucide-react';
 import type { Product, ShoeCategory, ShoeGender, StoreSettings } from '@shared/types';
@@ -31,7 +35,12 @@ import {
   captureAttribution,
   type AttributionState,
 } from '@/lib/attribution';
-import { initTelegramMiniApp } from '@/lib/telegram';
+import {
+  hasActiveDiscount,
+  matchesCapsuleFilter,
+  type CapsuleId,
+} from '@/lib/shopperHelpers';
+import { hapticTap, initTelegramMiniApp } from '@/lib/telegram';
 import type { NewsStoryAction } from '@/data/newsStories';
 import { ProductCard } from './ProductCard';
 import { ProductDetailSheet } from './ProductDetailSheet';
@@ -42,13 +51,17 @@ import { HorizontalRibbon } from './HorizontalRibbon';
 import { NewsStoriesBar } from './NewsStoriesBar';
 import { InteractiveBrandTitle } from './InteractiveBrandTitle';
 import { HeroSection } from './HeroSection';
+import { EditorialCapsules } from './EditorialCapsules';
 import { SmartPickerSheet } from './SmartPickerSheet';
 import { FloatingCartBar } from './FloatingCartBar';
 import { ToastBanner } from './ToastBanner';
 import { TrustStrip } from './TrustStrip';
+import { FaqAccordion } from './FaqAccordion';
 import { WishlistSheet } from './WishlistSheet';
-import { MyOrdersSheet } from './MyOrdersSheet';
+import { CompareSheet } from './CompareSheet';
 import { Boutique3DLoader } from './Boutique3DLoader';
+
+const ANNOUNCEMENT_DISMISSED_KEY = 'woopy_announcement_dismissed_v1';
 
 type SortMode = 'featured' | 'price_asc' | 'price_desc' | 'discount';
 
@@ -68,7 +81,15 @@ const GENDERS: Array<'all' | ShoeGender> = ['all', 'girl', 'boy', 'unisex'];
 export function StorefrontApp() {
   const { locale, setLocale, t, formatPrice, pickText } = useLocale();
   const { totalCount, syncWithCatalog } = useCart();
-  const { favorites, recentIds, childProfile, saveChildProfile, savedOrders } = useShopper();
+  const {
+    favorites,
+    compareIds,
+    recentIds,
+    childProfile,
+    childProfiles,
+    selectChildProfile,
+    removeChildProfile,
+  } = useShopper();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [settings, setSettings] = useState<StoreSettings | null>(null);
@@ -79,6 +100,8 @@ export function StorefrontApp() {
   const [category, setCategory] = useState<'all' | ShoeCategory>('all');
   const [gender, setGender] = useState<'all' | ShoeGender>('all');
   const [sizeFilter, setSizeFilter] = useState<number | null>(null);
+  const [onlyDiscounts, setOnlyDiscounts] = useState(false);
+  const [activeCapsule, setActiveCapsule] = useState<CapsuleId | null>(null);
   const [sortMode, setSortMode] = useState<SortMode>('featured');
   // Mobile defaults to swipeable feed; tablet/laptop/PC defaults to full multi-column boutique grid
   const [catalogView, setCatalogView] = useState<'feed' | 'grid'>(() =>
@@ -89,15 +112,36 @@ export function StorefrontApp() {
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [sizeFinderOpen, setSizeFinderOpen] = useState(false);
+  const [sizeFinderTab, setSizeFinderTab] = useState<'calculator' | 'chart'>('calculator');
+  const [sizeFinderStartNew, setSizeFinderStartNew] = useState(false);
   const [savedFootCm, setSavedFootCm] = useState<number | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [smartPickerOpen, setSmartPickerOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
-  const [myOrdersOpen, setMyOrdersOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+
+  const [announcementVisible, setAnnouncementVisible] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(ANNOUNCEMENT_DISMISSED_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showScrollTop, setShowScrollTop] = useState(false);
 
   const catalogRef = useRef<HTMLDivElement | null>(null);
   const pushedHistoryRef = useRef(false);
+
+  const openSizeFinder = useCallback(
+    (tab: 'calculator' | 'chart' = 'calculator', startNew = false) => {
+      setSizeFinderTab(tab);
+      setSizeFinderStartNew(startNew);
+      setSizeFinderOpen(true);
+    },
+    [],
+  );
 
   const anySheetOpen =
     Boolean(selectedProduct) ||
@@ -106,7 +150,7 @@ export function StorefrontApp() {
     contactOpen ||
     smartPickerOpen ||
     wishlistOpen ||
-    myOrdersOpen;
+    compareOpen;
 
   const closeAllSheets = useCallback(() => {
     setSelectedProduct(null);
@@ -115,7 +159,20 @@ export function StorefrontApp() {
     setContactOpen(false);
     setSmartPickerOpen(false);
     setWishlistOpen(false);
-    setMyOrdersOpen(false);
+    setCompareOpen(false);
+  }, []);
+
+  // Thin gold scroll progress bar + scroll-to-top button visibility
+  useEffect(() => {
+    const onScroll = () => {
+      const top = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(docHeight > 0 ? Math.min(100, Math.max(0, (top / docHeight) * 100)) : 0);
+      setShowScrollTop(top > 520);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   // Android / browser Back button closes active modal/sheet instead of leaving the boutique
@@ -192,11 +249,27 @@ export function StorefrontApp() {
     return map;
   }, [products]);
 
+  const discountedCount = useMemo(
+    () => products.filter((p) => hasActiveDiscount(p)).length,
+    [products],
+  );
+
+  const capsuleCounts = useMemo<Record<CapsuleId, number>>(
+    () => ({
+      first_steps: products.filter((p) => matchesCapsuleFilter(p, 'first_steps')).length,
+      school_teen: products.filter((p) => matchesCapsuleFilter(p, 'school_teen')).length,
+      tights_socks: products.filter((p) => matchesCapsuleFilter(p, 'tights_socks')).length,
+    }),
+    [products],
+  );
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = products.filter((p) => {
+      if (activeCapsule && !matchesCapsuleFilter(p, activeCapsule)) return false;
       if (category !== 'all' && p.category !== category) return false;
       if (gender !== 'all' && p.gender !== gender && p.gender !== 'unisex') return false;
+      if (onlyDiscounts && !hasActiveDiscount(p)) return false;
       if (sizeFilter !== null) {
         const hasSize = p.sizes.some(
           (s) => (s.euSize === sizeFilter || s.euSize === 0) && s.stockQty > 0,
@@ -224,7 +297,7 @@ export function StorefrontApp() {
       return [...list].sort((a, b) => discountRatio(b) - discountRatio(a));
     }
     return list;
-  }, [products, category, gender, sizeFilter, searchQuery, sortMode]);
+  }, [products, activeCapsule, category, gender, onlyDiscounts, sizeFilter, searchQuery, sortMode]);
 
   const recentProducts = useMemo(
     () =>
@@ -235,26 +308,45 @@ export function StorefrontApp() {
   );
 
   const hasActiveFilters =
+    activeCapsule !== null ||
     category !== 'all' ||
     gender !== 'all' ||
+    onlyDiscounts ||
     sizeFilter !== null ||
     sortMode !== 'featured' ||
     searchQuery.trim().length > 0;
 
   const resetFilters = () => {
+    setActiveCapsule(null);
     setCategory('all');
     setGender('all');
+    setOnlyDiscounts(false);
     setSizeFilter(null);
     setSortMode('featured');
     setSearchQuery('');
   };
 
+  const handleSelectCapsule = (nextCapsule: CapsuleId | null) => {
+    setActiveCapsule(nextCapsule);
+    if (nextCapsule === 'tights_socks') {
+      setCategory('tights_socks');
+      setSizeFilter(null);
+    } else if (nextCapsule) {
+      setCategory('all');
+      setSizeFilter(null);
+    }
+    if (nextCapsule) {
+      catalogRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   const handleNewsAction = (action: NewsStoryAction) => {
     if (action.type === 'size_finder') {
-      setSizeFinderOpen(true);
+      openSizeFinder('calculator');
       return;
     }
     if (action.type === 'category') {
+      setActiveCapsule(null);
       setCategory(action.category);
       catalogRef.current?.scrollIntoView({ behavior: 'smooth' });
       return;
@@ -265,8 +357,11 @@ export function StorefrontApp() {
     }
   };
 
-  const activeFeedHeading =
-    category === 'all' ? t.collectionFeedTitle : t.categories[category];
+  const activeFeedHeading = activeCapsule
+    ? t.capsules[activeCapsule].title
+    : category === 'all'
+      ? t.collectionFeedTitle
+      : t.categories[category];
 
   return (
     <div className="min-h-dvh bg-[var(--bg-canvas)] flex flex-col">
@@ -275,6 +370,43 @@ export function StorefrontApp() {
 
       {/* Global Glassmorphic Toast Notifications */}
       <ToastBanner />
+
+      {/* Dismissible Slim Boutique Announcement Strip */}
+      <AnimatePresence initial={false}>
+        {announcementVisible && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden bg-[#1C1917] text-[#F5EFE5]"
+          >
+            <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-2 px-3.5 md:px-6 lg:px-8 py-1.5 text-[11px] md:text-[12px]">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9B566]" />
+                <span className="truncate font-medium tracking-[0.01em]">
+                  {t.announcementStripText}
+                </span>
+              </div>
+              <button
+                type="button"
+                aria-label="Close announcement"
+                onClick={() => {
+                  setAnnouncementVisible(false);
+                  try {
+                    window.sessionStorage.setItem(ANNOUNCEMENT_DISMISSED_KEY, '1');
+                  } catch {
+                    // ignore
+                  }
+                }}
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Full-width Sticky Boutique Header (adapts smoothly from 390px mobile to 1920px PC) */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
@@ -297,7 +429,7 @@ export function StorefrontApp() {
             </button>
             <button
               type="button"
-              onClick={() => setSizeFinderOpen(true)}
+              onClick={() => openSizeFinder('calculator')}
               className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap"
             >
               {t.navSizeFinder}
@@ -474,6 +606,16 @@ export function StorefrontApp() {
             </motion.div>
           )}
         </AnimatePresence>
+        {/* Thin Gold Scroll Progress Hairline */}
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-transparent overflow-hidden"
+        >
+          <div
+            className="h-full bg-[linear-gradient(90deg,#B58E43_0%,#DFBE75_55%,#2D6A5B_100%)] transition-[width] duration-75"
+            style={{ width: `${scrollProgress}%` }}
+          />
+        </div>
       </header>
 
       {/* Main Centered Boutique Content */}
@@ -488,9 +630,16 @@ export function StorefrontApp() {
           attribution={attribution}
           activeCategory={category}
           products={products}
-          onOpenSizeFinder={() => setSizeFinderOpen(true)}
+          onOpenSizeFinder={() => openSizeFinder('calculator')}
           onOpenSmartPicker={() => setSmartPickerOpen(true)}
           onOpenProduct={(p) => setSelectedProduct(p)}
+        />
+
+        {/* Editorial Season & Age Capsules */}
+        <EditorialCapsules
+          activeCapsule={activeCapsule}
+          counts={capsuleCounts}
+          onSelectCapsule={handleSelectCapsule}
         />
 
         {/* Swipeable Visual Category Ribbon */}
@@ -508,7 +657,10 @@ export function StorefrontApp() {
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setCategory(cat.id)}
+                  onClick={() => {
+                    setActiveCapsule(null);
+                    setCategory(cat.id);
+                  }}
                   className={`relative z-10 snap-start flex shrink-0 items-center gap-2 rounded-2xl pl-1.5 pr-3 md:pr-3.5 py-1.5 text-[13px] md:text-[13.5px] font-semibold border transition-colors ${
                     active
                       ? 'border-[var(--ink-primary)] text-white'
@@ -545,7 +697,7 @@ export function StorefrontApp() {
           <div className="px-4 md:px-6 lg:px-8 space-y-2.5">
             <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex gap-1 md:gap-1.5 overflow-x-auto no-scrollbar">
+                <div className="flex items-center gap-1 md:gap-1.5 overflow-x-auto no-scrollbar">
                   {GENDERS.map((g) => (
                     <button
                       key={g}
@@ -560,6 +712,26 @@ export function StorefrontApp() {
                       {t.genders[g]}
                     </button>
                   ))}
+
+                  {/* 1-Tap Only Discounts Filter Pill */}
+                  {discountedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        hapticTap('light');
+                        setOnlyDiscounts((v) => !v);
+                      }}
+                      className={`ml-1 shrink-0 inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 md:py-1.5 text-[12px] md:text-[12.5px] font-semibold transition-colors tabular-nums ${
+                        onlyDiscounts
+                          ? 'border-[var(--accent-alert)] bg-[var(--accent-alert)] text-white'
+                          : 'border-[var(--accent-alert)]/35 bg-[var(--accent-alert-soft)] text-[var(--accent-alert)] hover:border-[var(--accent-alert)]'
+                      }`}
+                    >
+                      <Percent className="h-3 w-3" />
+                      <span>{t.onlyDiscountsLabel}</span>
+                      <span className="opacity-85">({discountedCount})</span>
+                    </button>
+                  )}
                 </div>
 
                 {hasActiveFilters && (
@@ -628,31 +800,80 @@ export function StorefrontApp() {
               )}
             </div>
 
-            {/* Saved Child Foot Profile Banner */}
-            {childProfile && (
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--accent-sage-soft)] border border-[var(--accent-sage)]/25 px-3 md:px-4 py-2 text-[12px] md:text-[13px] md:max-w-[440px]">
-                <button
-                  type="button"
-                  onClick={() => setSizeFinderOpen(true)}
-                  className="flex items-center gap-1.5 text-left font-medium text-[var(--ink-primary)] tabular-nums"
-                >
-                  <Ruler className="h-3.5 w-3.5 text-[var(--accent-sage)] shrink-0" />
-                  <span>
-                    {t.childProfileBanner}:{' '}
-                    <strong>
-                      {childProfile.footCm.toFixed(1)} {t.cmUnit} → {childProfile.euSize} EU
-                    </strong>
-                  </span>
-                </button>
+            {/* Multi-Child Foot Profiles Bar ("Мои дети") */}
+            {childProfiles.length > 0 && childProfile && (
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--accent-sage-soft)]/80 border border-[var(--accent-sage)]/25 px-3 md:px-4 py-2 text-[12px] md:text-[12.5px]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-sage)] shrink-0">
+                  <Ruler className="h-3.5 w-3.5" />
+                  {t.myChildrenLabel}:
+                </span>
+
+                <div className="flex flex-wrap items-center gap-1.5 flex-1">
+                  {childProfiles.map((prof, idx) => {
+                    const active = prof.id === childProfile.id;
+                    const label = prof.name || `${t.defaultChildPrefix} ${idx + 1}`;
+                    return (
+                      <div
+                        key={prof.id}
+                        className={`inline-flex items-center rounded-xl border transition-colors ${
+                          active
+                            ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white shadow-xs'
+                            : 'border-[var(--accent-sage)]/30 bg-white/85 text-[var(--ink-primary)] hover:border-[var(--accent-sage)]'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            selectChildProfile(prof.id);
+                            if (sizeFilter !== null) {
+                              setSizeFilter(prof.euSize);
+                            }
+                          }}
+                          className="px-2.5 py-1 font-semibold tabular-nums"
+                        >
+                          {label} · {prof.euSize} EU
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${label}`}
+                          onClick={() => {
+                            removeChildProfile(prof.id);
+                            if (sizeFilter === prof.euSize) setSizeFilter(null);
+                          }}
+                          className="pr-2 pl-0.5 py-1 opacity-70 hover:opacity-100"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    );
+                  })}
+
+                  {childProfiles.length < 3 && (
+                    <button
+                      type="button"
+                      onClick={() => openSizeFinder('calculator', true)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-dashed border-[var(--accent-sage)]/50 bg-white/60 px-2.5 py-1 font-semibold text-[var(--accent-sage)] hover:bg-white transition-colors"
+                    >
+                      <Plus className="h-3 w-3" />
+                      {t.addChildLabel}
+                    </button>
+                  )}
+                </div>
+
+                {/* 1-tap toggle filter by active child's EU size */}
                 <button
                   type="button"
                   onClick={() => {
-                    saveChildProfile(null);
-                    if (sizeFilter === childProfile.euSize) setSizeFilter(null);
+                    hapticTap('light');
+                    setSizeFilter(sizeFilter === childProfile.euSize ? null : childProfile.euSize);
                   }}
-                  className="shrink-0 text-[11.5px] md:text-[12px] font-semibold text-[var(--accent-sage)] hover:underline"
+                  className={`shrink-0 rounded-xl px-2.5 py-1 font-semibold tabular-nums transition-colors ${
+                    sizeFilter === childProfile.euSize
+                      ? 'bg-[var(--ink-primary)] text-white'
+                      : 'bg-white text-[var(--ink-primary)] border border-[var(--border-hairline)] hover:border-[var(--ink-primary)]'
+                  }`}
                 >
-                  {t.childProfileClear}
+                  {t.onlyMySizeLabel} ({childProfile.euSize})
                 </button>
               </div>
             )}
@@ -783,6 +1004,8 @@ export function StorefrontApp() {
                     product={product}
                     index={idx}
                     onSelect={(p) => setSelectedProduct(p)}
+                    onOpenCart={() => setCartOpen(true)}
+                    onOpenCompare={() => setCompareOpen(true)}
                   />
                 </div>
               ))}
@@ -795,6 +1018,8 @@ export function StorefrontApp() {
                   product={product}
                   index={idx}
                   onSelect={(p) => setSelectedProduct(p)}
+                  onOpenCart={() => setCartOpen(true)}
+                  onOpenCompare={() => setCompareOpen(true)}
                 />
               ))}
             </div>
@@ -847,6 +1072,9 @@ export function StorefrontApp() {
 
         {/* Boutique Trust & Orthopedic Standards */}
         <TrustStrip />
+
+        {/* Parent FAQ Accordion */}
+        <FaqAccordion onOpenSizeFinder={() => openSizeFinder('calculator')} />
       </main>
 
       {/* Boutique Tablet / Laptop / Desktop Footer (NO admin links) */}
@@ -913,21 +1141,65 @@ export function StorefrontApp() {
               )}
               <button
                 type="button"
-                onClick={() => setMyOrdersOpen(true)}
+                onClick={() => openSizeFinder('chart')}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-[12.5px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-gold)]"
               >
-                <Package className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
-                {t.myOrdersButton}
-                {savedOrders.length > 0 && (
-                  <span className="rounded-full bg-[var(--ink-primary)] px-1.5 text-[10.5px] text-white tabular-nums">
-                    {savedOrders.length}
-                  </span>
-                )}
+                <Table2 className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                {t.sizeChartFooterBtn}
               </button>
             </div>
           </div>
         </div>
       </footer>
+
+      {/* Floating Compare Pill (appears when user marks 1-3 pairs to compare) */}
+      <AnimatePresence>
+        {compareIds.length > 0 && !anySheetOpen && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 18, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 14, scale: 0.92 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+            onClick={() => {
+              hapticTap('medium');
+              setCompareOpen(true);
+            }}
+            className={`fixed left-4 md:left-6 z-28 inline-flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-[0_12px_28px_rgba(28,25,23,0.26)] border border-white/15 hover:opacity-95 transition-all ${
+              totalCount > 0 ? 'bottom-[138px] md:bottom-6' : 'bottom-[78px] md:bottom-6'
+            }`}
+          >
+            <Scale className="h-4 w-4 text-[#E6C57A]" />
+            <span>{t.compareButtonLabel}</span>
+            <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#B58E43] px-1.5 text-[11px] font-bold text-white tabular-nums">
+              {compareIds.length}
+            </span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* Subtle Floating Scroll-to-Top Button */}
+      <AnimatePresence>
+        {showScrollTop && !anySheetOpen && (
+          <motion.button
+            type="button"
+            aria-label={t.scrollToTopLabel}
+            initial={{ opacity: 0, y: 12, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.9 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => {
+              hapticTap('light');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`fixed right-4 md:right-6 z-28 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 backdrop-blur-md text-[var(--ink-primary)] shadow-[0_8px_22px_rgba(28,25,23,0.12)] hover:border-[var(--accent-gold)] transition-all ${
+              totalCount > 0 ? 'bottom-[138px] md:bottom-[86px]' : 'bottom-[78px] md:bottom-6'
+            }`}
+          >
+            <ArrowUp className="h-4 w-4" />
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       {/* Floating Luxury Cart Pill (bottom-center above mobile nav, bottom-right on tablet/PC) */}
       <FloatingCartBar
@@ -950,7 +1222,7 @@ export function StorefrontApp() {
 
           <button
             type="button"
-            onClick={() => setSizeFinderOpen(true)}
+            onClick={() => openSizeFinder('calculator')}
             className="flex flex-col items-center gap-0.5 py-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
           >
             <Ruler className="h-5 w-5" />
@@ -995,18 +1267,23 @@ export function StorefrontApp() {
       {/* Responsive Modals & Desktop Slide-Over Drawers */}
       <ProductDetailSheet
         product={selectedProduct}
+        allProducts={products}
         settings={settings}
         onClose={() => setSelectedProduct(null)}
-        onOpenSizeFinder={() => setSizeFinderOpen(true)}
+        onOpenSizeFinder={() => openSizeFinder('calculator')}
         onOpenCart={() => setCartOpen(true)}
+        onSelectProduct={(p) => setSelectedProduct(p)}
       />
 
       <SizeFinderSheet
         open={sizeFinderOpen}
         initialFootCm={savedFootCm ?? childProfile?.footCm ?? 14.5}
+        initialTab={sizeFinderTab}
+        startNewChild={sizeFinderStartNew}
         onClose={() => setSizeFinderOpen(false)}
         onApplySize={(euSize, footCm) => {
           setSavedFootCm(footCm);
+          setActiveCapsule(null);
           setSizeFilter(euSize);
           catalogRef.current?.scrollIntoView({ behavior: 'smooth' });
         }}
@@ -1024,7 +1301,7 @@ export function StorefrontApp() {
         open={contactOpen}
         settings={settings}
         onClose={() => setContactOpen(false)}
-        onOpenMyOrders={() => setMyOrdersOpen(true)}
+        onOpenSizeChart={() => openSizeFinder('chart')}
       />
 
       <WishlistSheet
@@ -1035,10 +1312,11 @@ export function StorefrontApp() {
         onOpenProduct={(p) => setSelectedProduct(p)}
       />
 
-      <MyOrdersSheet
-        open={myOrdersOpen}
-        settings={settings}
-        onClose={() => setMyOrdersOpen(false)}
+      <CompareSheet
+        open={compareOpen}
+        products={products}
+        onClose={() => setCompareOpen(false)}
+        onOpenProduct={(p) => setSelectedProduct(p)}
       />
     </div>
   );

@@ -1,7 +1,6 @@
-import { ArrowRight, Clock, Instagram, MapPin, Package, Phone, Send, X } from 'lucide-react';
+import { ArrowRight, Clock, Instagram, MapPin, Phone, Ruler, Send, X } from 'lucide-react';
 import type { StoreSettings } from '@shared/types';
 import { useLocale } from '@/context/LocaleContext';
-import { useShopper } from '@/context/ShopperContext';
 import { buildInstagramDirectUrl, buildTelegramUrl } from '@/lib/attribution';
 import { MotionSheet } from './MotionSheet';
 
@@ -9,12 +8,11 @@ interface ContactSheetProps {
   open: boolean;
   settings: StoreSettings | null;
   onClose: () => void;
-  onOpenMyOrders: () => void;
+  onOpenSizeChart: () => void;
 }
 
-export function ContactSheet({ open, settings, onClose, onOpenMyOrders }: ContactSheetProps) {
+export function ContactSheet({ open, settings, onClose, onOpenSizeChart }: ContactSheetProps) {
   const { t, pickText } = useLocale();
-  const { savedOrders } = useShopper();
 
   const ig = settings?.instagramHandle ?? '@woopy.uz';
   const tg = settings?.telegramManager ?? '@woopypapi_manager';
@@ -50,36 +48,29 @@ export function ContactSheet({ open, settings, onClose, onOpenMyOrders }: Contac
           {t.contactSheetSubtitle}
         </p>
 
-        {/* Local My Orders entry for shoppers */}
+        {/* Quick Size Chart 18-39 EU access */}
         <button
           type="button"
           onClick={() => {
             onClose();
-            onOpenMyOrders();
+            onOpenSizeChart();
           }}
-          className="flex w-full items-center justify-between gap-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] px-4 py-3.5 text-left transition-transform active:scale-[0.99]"
+          className="flex w-full items-center justify-between gap-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] px-4 py-3.5 text-left transition-transform active:scale-[0.99] hover:border-[var(--accent-gold)]"
         >
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]">
-              <Package className="h-4.5 w-4.5" />
+              <Ruler className="h-4.5 w-4.5" />
             </div>
             <div>
               <div className="text-[13.5px] font-semibold text-[var(--ink-primary)]">
-                {t.myOrdersButton}
+                {t.sizeChartFooterBtn}
               </div>
               <div className="text-[11.5px] text-[var(--ink-muted)]">
-                {savedOrders.length > 0 ? `#${savedOrders[0].orderNumber}` : t.myOrdersEmpty}
+                {t.sizeFinderTitle}
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            {savedOrders.length > 0 && (
-              <span className="rounded-full bg-[var(--ink-primary)] px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
-                {savedOrders.length}
-              </span>
-            )}
-            <ArrowRight className="h-4 w-4 text-[var(--ink-muted)]" />
-          </div>
+          <ArrowRight className="h-4 w-4 text-[var(--ink-muted)] shrink-0" />
         </button>
 
         <div className="grid grid-cols-2 gap-2.5">
