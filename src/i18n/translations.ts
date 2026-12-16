@@ -253,6 +253,26 @@ export interface Translations {
   categoriesAriaLabel: string;
   materialSpecsTitle: string;
   footSizeApproxLabel: string;
+  viewLayersTab: string;
+  layersTapHint: string;
+  layersCurtainLabel: string;
+  layersPinsLabel: string;
+  layersCurtainAssembled: string;
+  layersCurtainExploded: string;
+  layersCurtainDragHint: string;
+  layerNames: {
+    upper: string;
+    lining: string;
+    insole: string;
+    sole: string;
+  };
+  layerDescriptions: {
+    upper: string;
+    lining: string;
+    insole: string;
+    sole: string;
+    winterSole: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Locale, Translations> = {
@@ -611,6 +631,26 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     categoriesAriaLabel: 'Категории каталога',
     materialSpecsTitle: 'Состав и характеристики',
     footSizeApproxLabel: 'Ориентир по стопе',
+    viewLayersTab: 'По слоям',
+    layersTapHint: 'Нажмите слой, чтобы приблизить',
+    layersCurtainLabel: 'Сравнить',
+    layersPinsLabel: '4 слоя',
+    layersCurtainAssembled: 'Собрано',
+    layersCurtainExploded: 'По слоям',
+    layersCurtainDragHint: 'Потяните шторку влево или вправо',
+    layerNames: {
+      upper: 'Верх и задник',
+      lining: 'Подкладка',
+      insole: 'Стелька-супинатор',
+      sole: 'Гибкая подошва',
+    },
+    layerDescriptions: {
+      upper: 'Формованный верх с жёстким задником бережно фиксирует пятку и голеностоп.',
+      lining: 'Мягкая дышащая внутренняя отделка бережёт кожу и отводит лишнюю влагу.',
+      insole: 'Перфорированная анатомическая стелька с супинатором поддерживает свод стопы.',
+      sole: 'Лёгкая противоскользящая подошва ТЭП сгибается в зоне носка для естественного шага.',
+      winterSole: 'Глубокий зимний протектор ТЭП защищает от скольжения на снегу и льду.',
+    },
   },
   uz: {
     currency: "so'm",
@@ -967,5 +1007,25 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     categoriesAriaLabel: 'Katalog toifalari',
     materialSpecsTitle: 'Tarkibi va xususiyatlari',
     footSizeApproxLabel: 'Oyoq uzunligi',
+    viewLayersTab: 'Qatlamlar',
+    layersTapHint: "Yaqinlashtirish uchun qatlamni bosing",
+    layersCurtainLabel: 'Solishtirish',
+    layersPinsLabel: '4 qatlam',
+    layersCurtainAssembled: "Yig'ilgan",
+    layersCurtainExploded: 'Qatlamlar',
+    layersCurtainDragHint: 'Pardani chapga yoki o‘ngga suring',
+    layerNames: {
+      upper: 'Ustki qism va orqa',
+      lining: 'Ichki astar',
+      insole: 'Supinatorli patak',
+      sole: 'Moslashuvchan taglik',
+    },
+    layerDescriptions: {
+      upper: "Qattiq orqa qismli ustki qatlam tovon va to'piqni to'g'ri holatda ushlab turadi.",
+      lining: 'Yumshoq nafas oluvchi ichki qatlam nozik terini asraydi va namlikni chiqaradi.',
+      insole: 'Teshikli anatomik supinatorli patak oyoq gumbazini qo‘llab-quvvatlaydi.',
+      sole: 'Yengil sirpanmaydigan TEP taglik tabiiy qadam tashlash uchun oyoq uchida bukiladi.',
+      winterSole: 'Chuqur qishki protektor qor va muzda ishonchli qadam beradi.',
+    },
   },
 };

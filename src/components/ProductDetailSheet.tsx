@@ -7,6 +7,7 @@ import {
   Heart,
   Image as ImageIcon,
   Instagram,
+  Layers,
   Plus,
   Ruler,
   Send,
@@ -26,14 +27,26 @@ import { useShopper } from '@/context/ShopperContext';
 import { buildInstagramDirectUrl, buildTelegramUrl } from '@/lib/attribution';
 import { resolveAssetUrl } from '@/lib/assets';
 import { findCompanionProducts, getAmbientAura } from '@/lib/shopperHelpers';
+import { getAssembledImageForProduct, getExplodedImageForProduct } from '@/lib/explodedViews';
 import { hapticTap } from '@/lib/telegram';
 import { MotionSheet } from './MotionSheet';
 import { OrthoPhotoStage, type OrthoPinId } from './OrthoPhotoStage';
+import { ExplodedLayersViewer, type ShoeLayerId } from './ExplodedLayersViewer';
 
 const PIN_FEATURE_MAP: Record<string, OrthoPinId> = {
   rigid_heel: 'rigid_heel',
   arch_support: 'arch_support',
   flex_sole: 'flex_sole',
+};
+
+const LAYER_FEATURE_MAP: Record<string, ShoeLayerId> = {
+  rigid_heel: 'upper',
+  natural_leather: 'upper',
+  velcro_fit: 'upper',
+  natural_fur: 'lining',
+  arch_support: 'insole',
+  flex_sole: 'sole',
+  anti_slip: 'sole',
 };
 
 interface ProductDetailSheetProps {
@@ -69,9 +82,10 @@ export function ProductDetailSheet({
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
   const [photoTilt, setPhotoTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 45, hovered: false });
 
-  // Interactive orthopedic passport + synced hotspot pin state
+  // Interactive orthopedic passport + synced exploded layer / hotspot pin state
   const [activeFeature, setActiveFeature] = useState<string | null>(null);
   const [activeInspectPin, setActiveInspectPin] = useState<OrthoPinId | null>(null);
+  const [activeLayer, setActiveLayer] = useState<ShoeLayerId | null>(null);
 
   const justAddedTimerRef = useRef<number | null>(null);
 
@@ -93,6 +107,7 @@ export function ProductDetailSheet({
     setZoomOrigin({ x: 50, y: 50 });
     setActiveFeature(null);
     setActiveInspectPin(null);
+    setActiveLayer(null);
 
     // Auto-select saved child foot size if available in stock, otherwise first available size
     const matchingChildSize =
@@ -110,6 +125,8 @@ export function ProductDetailSheet({
   const images = (
     product && product.images.length > 0 ? product.images : ['/demo-shoes/papi-sandal-sand.jpg']
   ).map(resolveAssetUrl);
+  const explodedImage = getExplodedImageForProduct(product);
+  const assembledImage = product ? getAssembledImageForProduct(product) : images[0];
   const currentSizeObj = product?.sizes.find((s) => s.euSize === selectedSize) ?? null;
   const favored = product ? isFavorite(product.id) : false;
   const inCartQty =
@@ -204,20 +221,29 @@ export function ProductDetailSheet({
     if (isSame) {
       setActiveFeature(null);
       setActiveInspectPin(null);
+      setActiveLayer(null);
       return;
     }
 
     setActiveFeature(feat);
-    const mappedPin = PIN_FEATURE_MAP[feat];
     if (
-      mappedPin &&
       product &&
       product.category !== 'accessories' &&
       product.category !== 'tights_socks'
     ) {
-      setZoomed(false);
-      setViewMode('inspect');
-      setActiveInspectPin(mappedPin);
+      const mappedLayer = LAYER_FEATURE_MAP[feat];
+      if (explodedImage && mappedLayer) {
+        setZoomed(false);
+        setViewMode('inspect');
+        setActiveLayer(mappedLayer);
+        return;
+      }
+      const mappedPin = PIN_FEATURE_MAP[feat];
+      if (mappedPin) {
+        setZoomed(false);
+        setViewMode('inspect');
+        setActiveInspectPin(mappedPin);
+      }
     }
   };
 
@@ -341,7 +367,7 @@ export function ProductDetailSheet({
                   />
                 )}
 
-                {/* Mode Switcher: Photo | Orthopedic Inspector */}
+                {/* Mode Switcher: Photo | Exploded Layers (or Orthopedic Inspector fallback) */}
                 {product.category !== 'accessories' && product.category !== 'tights_socks' && (
                   <div className="absolute top-3.5 left-3.5 z-30 inline-flex items-center rounded-full bg-white/92 backdrop-blur-md p-0.5 border border-[var(--border-hairline)] shadow-xs">
                     {(['photo', 'inspect'] as const).map((mode) => {
@@ -354,7 +380,10 @@ export function ProductDetailSheet({
                             hapticTap('light');
                             setZoomed(false);
                             setViewMode(mode);
-                            if (mode === 'photo') setActiveInspectPin(null);
+                            if (mode === 'photo') {
+                              setActiveInspectPin(null);
+                              setActiveLayer(null);
+                            }
                           }}
                           className={`relative z-10 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors ${
                             active ? 'text-white' : 'text-[var(--ink-secondary)]'
@@ -371,6 +400,11 @@ export function ProductDetailSheet({
                             <>
                               <ImageIcon className="h-3.5 w-3.5" />
                               {t.viewPhotoTab}
+                            </>
+                          ) : explodedImage ? (
+                            <>
+                              <Layers className="h-3.5 w-3.5" />
+                              {t.viewLayersTab}
                             </>
                           ) : (
                             <>
@@ -526,18 +560,32 @@ export function ProductDetailSheet({
                       transition={{ duration: 0.2 }}
                       className="h-full w-full p-2 pt-14 md:p-4 md:pt-16"
                     >
-                      <OrthoPhotoStage
-                        image={images[activeImageIdx] ?? images[0]}
-                        alt={title}
-                        heightClass="h-full"
-                        showPins={true}
-                        ambientColor={ambientAura}
-                        selectedPin={activeInspectPin}
-                        onPinChange={(pin) => {
-                          setActiveInspectPin(pin);
-                          setActiveFeature(pin);
-                        }}
-                      />
+                      {explodedImage ? (
+                        <ExplodedLayersViewer
+                          assembledImage={assembledImage}
+                          explodedImage={explodedImage}
+                          alt={title}
+                          upperMaterial={upper}
+                          liningMaterial={lining}
+                          isWinter={product.category === 'winter'}
+                          heightClass="h-full"
+                          selectedLayer={activeLayer}
+                          onLayerChange={(layer) => setActiveLayer(layer)}
+                        />
+                      ) : (
+                        <OrthoPhotoStage
+                          image={images[activeImageIdx] ?? images[0]}
+                          alt={title}
+                          heightClass="h-full"
+                          showPins={true}
+                          ambientColor={ambientAura}
+                          selectedPin={activeInspectPin}
+                          onPinChange={(pin) => {
+                            setActiveInspectPin(pin);
+                            setActiveFeature(pin);
+                          }}
+                        />
+                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>

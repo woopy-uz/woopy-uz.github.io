@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Instagram, Ruler, Sparkles, Wand2 } from 'lucide-react';
+import { ArrowUpRight, Image as ImageIcon, Instagram, Layers, Ruler, Sparkles, Wand2 } from 'lucide-react';
 import type { Product, ShoeCategory } from '@shared/types';
 import { useLocale } from '@/context/LocaleContext';
 import type { AttributionState } from '@/lib/attribution';
+import { getExplodedImageForSlug } from '@/lib/explodedViews';
 import { getAmbientAura } from '@/lib/shopperHelpers';
 import { hapticTap } from '@/lib/telegram';
 import { OrthoPhotoStage } from './OrthoPhotoStage';
+import { ExplodedLayersViewer } from './ExplodedLayersViewer';
 
 interface StageShowcasePreset {
   category: ShoeCategory;
@@ -59,6 +61,7 @@ export function HeroSection({
   const [moodIdx, setMoodIdx] = useState(0);
   const [manualOverride, setManualOverride] = useState<ShoeCategory | null>(null);
   const [pinActive, setPinActive] = useState(false);
+  const [layersMode, setLayersMode] = useState(false);
   const [spotlight, setSpotlight] = useState({ x: 50, y: 20 });
 
   useEffect(() => {
@@ -70,14 +73,14 @@ export function HeroSection({
     }
   }, [activeCategory]);
 
-  // Pause auto-cycling while the shopper is inspecting an orthopedic pin or picked a category manually
+  // Pause auto-cycling while the shopper is inspecting an orthopedic pin, viewing exploded layers, or picked a category
   useEffect(() => {
-    if (pinActive || manualOverride !== null) return;
+    if (pinActive || layersMode || manualOverride !== null) return;
     const id = window.setInterval(() => {
       setMoodIdx((prev) => (prev + 1) % MOOD_PRESETS.length);
     }, 4800);
     return () => window.clearInterval(id);
-  }, [pinActive, manualOverride]);
+  }, [pinActive, layersMode, manualOverride]);
 
   const handlePinActiveChange = useCallback((active: boolean) => {
     setPinActive(active);
@@ -93,6 +96,15 @@ export function HeroSection({
     products.find((p) => p.slug === stageSpec.slug) ??
     products.find((p) => p.category === stageSpec.category) ??
     null;
+
+  const explodedHeroImage = getExplodedImageForSlug(matchedProduct?.slug ?? stageSpec.slug);
+  const showLayersNow = layersMode && Boolean(explodedHeroImage);
+
+  useEffect(() => {
+    if (!explodedHeroImage && layersMode) {
+      setLayersMode(false);
+    }
+  }, [explodedHeroImage, layersMode]);
 
   const ambientAura = getAmbientAura(matchedProduct?.slug ?? stageSpec.slug, stageSpec.category);
 
@@ -200,21 +212,79 @@ export function HeroSection({
             </div>
           </div>
 
-          {/* Column 2 (spans 2 rows on tablet/desktop): Interactive Photorealistic Lookbook Stage */}
-          <div className="min-w-0 md:col-start-2 md:row-start-1 md:row-span-2">
-            <OrthoPhotoStage
-              image={matchedProduct?.images[0] ?? stageSpec.image}
-              alt={matchedProduct ? pickText(matchedProduct.titleRu, matchedProduct.titleUz) : 'Woopy Papi'}
-              heightClass="h-[256px] md:h-[370px] lg:h-[430px]"
-              showPins={stageSpec.category !== 'accessories' && stageSpec.category !== 'tights_socks'}
-              ambientColor={ambientAura}
-              onActivePinChange={handlePinActiveChange}
-              showcaseLabel={
-                matchedProduct ? pickText(matchedProduct.titleRu, matchedProduct.titleUz) : undefined
-              }
-              showcasePrice={matchedProduct ? formatPrice(matchedProduct.priceUzs) : undefined}
-              onOpenShowcaseModel={matchedProduct ? () => onOpenProduct(matchedProduct) : undefined}
-            />
+          {/* Column 2 (spans 2 rows on tablet/desktop): Interactive Photorealistic Lookbook / Exploded Layers Stage */}
+          <div className="relative min-w-0 md:col-start-2 md:row-start-1 md:row-span-2">
+            {explodedHeroImage && (
+              <div className="absolute top-3 left-3 z-30 inline-flex items-center rounded-full bg-white/92 backdrop-blur-md p-0.5 border border-[var(--border-hairline)] shadow-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticTap('light');
+                    setLayersMode(false);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                    !showLayersNow
+                      ? 'bg-[var(--ink-primary)] text-white'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <ImageIcon className="h-3 w-3" />
+                  {t.viewPhotoTab}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticTap('light');
+                    setLayersMode(true);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                    showLayersNow
+                      ? 'bg-[var(--ink-primary)] text-white'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <Layers className="h-3 w-3" />
+                  {t.viewLayersTab}
+                </button>
+              </div>
+            )}
+
+            {showLayersNow && explodedHeroImage ? (
+              <div className="overflow-hidden rounded-[22px] border border-[var(--border-hairline)] bg-[#F6F2EA]">
+                <ExplodedLayersViewer
+                  assembledImage={matchedProduct?.images[0] ?? stageSpec.image}
+                  explodedImage={explodedHeroImage}
+                  alt={matchedProduct ? pickText(matchedProduct.titleRu, matchedProduct.titleUz) : 'Woopy Papi'}
+                  upperMaterial={
+                    matchedProduct
+                      ? pickText(matchedProduct.upperMaterialRu, matchedProduct.upperMaterialUz)
+                      : undefined
+                  }
+                  liningMaterial={
+                    matchedProduct
+                      ? pickText(matchedProduct.liningMaterialRu, matchedProduct.liningMaterialUz)
+                      : undefined
+                  }
+                  isWinter={stageSpec.category === 'winter'}
+                  heightClass="h-[276px] md:h-[370px] lg:h-[430px]"
+                  compact={true}
+                />
+              </div>
+            ) : (
+              <OrthoPhotoStage
+                image={matchedProduct?.images[0] ?? stageSpec.image}
+                alt={matchedProduct ? pickText(matchedProduct.titleRu, matchedProduct.titleUz) : 'Woopy Papi'}
+                heightClass="h-[256px] md:h-[370px] lg:h-[430px]"
+                showPins={stageSpec.category !== 'accessories' && stageSpec.category !== 'tights_socks'}
+                ambientColor={ambientAura}
+                onActivePinChange={handlePinActiveChange}
+                showcaseLabel={
+                  matchedProduct ? pickText(matchedProduct.titleRu, matchedProduct.titleUz) : undefined
+                }
+                showcasePrice={matchedProduct ? formatPrice(matchedProduct.priceUzs) : undefined}
+                onOpenShowcaseModel={matchedProduct ? () => onOpenProduct(matchedProduct) : undefined}
+              />
+            )}
           </div>
 
           {/* Column 1, Row 2: Quick Showcase Switcher Pills + Dual Boutique CTA Row */}

@@ -45,7 +45,7 @@ export const DEMO_PRODUCTS: ProductInput[] = [
     liningMaterialRu: 'Натуральная кожа (дышащая)',
     liningMaterialUz: 'Tabiiy charm (nafas oluvchi)',
     orthopedicFeatures: ['rigid_heel', 'arch_support', 'natural_leather', 'flex_sole'],
-    images: ['/demo-shoes/papi-sandal-sand.jpg'],
+    images: ['/demo-shoes/papi-sandal-sand.jpg', '/demo-shoes/papi-sandal-sand-exploded.jpg'],
     badge: 'hit',
     isActive: true,
     sizes: makeSizes([
@@ -77,7 +77,7 @@ export const DEMO_PRODUCTS: ProductInput[] = [
     liningMaterialRu: 'Натуральная кожа',
     liningMaterialUz: 'Tabiiy charm',
     orthopedicFeatures: ['rigid_heel', 'arch_support', 'natural_leather', 'flex_sole'],
-    images: ['/demo-shoes/papi-sandal-blush.jpg'],
+    images: ['/demo-shoes/papi-sandal-blush.jpg', '/demo-shoes/papi-sandal-blush-exploded.jpg'],
     badge: 'ortho',
     isActive: true,
     sizes: makeSizes([
@@ -109,7 +109,7 @@ export const DEMO_PRODUCTS: ProductInput[] = [
     liningMaterialRu: 'Натуральная кожа',
     liningMaterialUz: 'Tabiiy charm',
     orthopedicFeatures: ['arch_support', 'natural_leather', 'flex_sole', 'velcro_fit'],
-    images: ['/demo-shoes/woopy-sneaker-ivory.jpg'],
+    images: ['/demo-shoes/woopy-sneaker-ivory.jpg', '/demo-shoes/woopy-sneaker-ivory-exploded.jpg'],
     badge: 'new',
     isActive: true,
     sizes: makeSizes([
@@ -147,7 +147,7 @@ export const DEMO_PRODUCTS: ProductInput[] = [
     liningMaterialRu: 'Натуральная кожа',
     liningMaterialUz: 'Tabiiy charm',
     orthopedicFeatures: ['rigid_heel', 'arch_support', 'natural_leather', 'velcro_fit'],
-    images: ['/demo-shoes/woopy-school-navy.jpg'],
+    images: ['/demo-shoes/woopy-school-navy.jpg', '/demo-shoes/woopy-school-navy-exploded.jpg'],
     badge: 'ortho',
     isActive: true,
     sizes: makeSizes([
@@ -185,7 +185,7 @@ export const DEMO_PRODUCTS: ProductInput[] = [
     liningMaterialRu: 'Утеплённая байка (флис)',
     liningMaterialUz: 'Issiq flis astar',
     orthopedicFeatures: ['rigid_heel', 'arch_support', 'natural_leather', 'anti_slip'],
-    images: ['/demo-shoes/woopy-demi-cognac.jpg'],
+    images: ['/demo-shoes/woopy-demi-cognac.jpg', '/demo-shoes/woopy-demi-cognac-exploded.jpg'],
     badge: 'new',
     isActive: true,
     sizes: makeSizes([
@@ -217,7 +217,7 @@ export const DEMO_PRODUCTS: ProductInput[] = [
     liningMaterialRu: 'Натуральная овчина (мех)',
     liningMaterialUz: 'Tabiiy qo‘y mo‘ynasi',
     orthopedicFeatures: ['rigid_heel', 'arch_support', 'natural_fur', 'anti_slip'],
-    images: ['/demo-shoes/woopy-winter-espresso.jpg'],
+    images: ['/demo-shoes/woopy-winter-espresso.jpg', '/demo-shoes/woopy-winter-espresso-exploded.jpg'],
     badge: 'hit',
     isActive: true,
     sizes: makeSizes([
@@ -533,6 +533,30 @@ export function seedDatabaseIfEmpty(db: DatabaseSync): void {
       for (const [eu, qty] of item.sizes) {
         insertSize.run(row.id, eu, getInsoleForSize(eu), qty);
       }
+    }
+  }
+
+  // Attach exploded-view layer photos as 2nd image on seeded shoe models in existing databases
+  const explodedBySlug: Record<string, string> = {
+    'papi-sandal-sand': '/demo-shoes/papi-sandal-sand-exploded.jpg',
+    'papi-sandal-blush': '/demo-shoes/papi-sandal-blush-exploded.jpg',
+    'woopy-sneaker-ivory': '/demo-shoes/woopy-sneaker-ivory-exploded.jpg',
+    'woopy-school-navy': '/demo-shoes/woopy-school-navy-exploded.jpg',
+    'woopy-demi-cognac': '/demo-shoes/woopy-demi-cognac-exploded.jpg',
+    'woopy-winter-espresso': '/demo-shoes/woopy-winter-espresso-exploded.jpg',
+  };
+  const selectImages = db.prepare('SELECT id, images_json FROM products WHERE slug = ?');
+  const updateImages = db.prepare('UPDATE products SET images_json = ? WHERE id = ?');
+  for (const [slug, explodedUrl] of Object.entries(explodedBySlug)) {
+    const row = selectImages.get(slug) as { id?: number; images_json?: string } | undefined;
+    if (!row?.id || !row.images_json) continue;
+    try {
+      const parsed = JSON.parse(row.images_json) as string[];
+      if (Array.isArray(parsed) && !parsed.includes(explodedUrl)) {
+        updateImages.run(JSON.stringify([...parsed, explodedUrl]), row.id);
+      }
+    } catch {
+      // ignore malformed JSON
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T16:29:56.803Z",
+  "generatedAt": "2026-12-16T16:47:44.397Z",
   "source": "seed",
   "settings": {
     "storeName": "Woopy Papi",
@@ -46,8 +46,8 @@
           "stockQty": 12
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     },
     {
       "id": 11,
@@ -104,8 +104,8 @@
           "stockQty": 3
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     },
     {
       "id": 10,
@@ -162,8 +162,8 @@
           "stockQty": 3
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     },
     {
       "id": 9,
@@ -220,8 +220,8 @@
           "stockQty": 3
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     },
     {
       "id": 8,
@@ -278,8 +278,8 @@
           "stockQty": 3
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     },
     {
       "id": 7,
@@ -355,8 +355,8 @@
           "stockQty": 2
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     },
     {
       "id": 6,
@@ -382,7 +382,8 @@
         "anti_slip"
       ],
       "images": [
-        "/demo-shoes/woopy-winter-espresso.jpg"
+        "/demo-shoes/woopy-winter-espresso.jpg",
+        "/demo-shoes/woopy-winter-espresso-exploded.jpg"
       ],
       "badge": "hit",
       "isActive": true,
@@ -453,8 +454,8 @@
           "stockQty": 1
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     },
     {
       "id": 5,
@@ -480,7 +481,8 @@
         "anti_slip"
       ],
       "images": [
-        "/demo-shoes/woopy-demi-cognac.jpg"
+        "/demo-shoes/woopy-demi-cognac.jpg",
+        "/demo-shoes/woopy-demi-cognac-exploded.jpg"
       ],
       "badge": "new",
       "isActive": true,
@@ -521,8 +523,8 @@
           "stockQty": 1
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     },
     {
       "id": 4,
@@ -548,7 +550,8 @@
         "velcro_fit"
       ],
       "images": [
-        "/demo-shoes/woopy-school-navy.jpg"
+        "/demo-shoes/woopy-school-navy.jpg",
+        "/demo-shoes/woopy-school-navy-exploded.jpg"
       ],
       "badge": "ortho",
       "isActive": true,
@@ -619,8 +622,8 @@
           "stockQty": 2
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     },
     {
       "id": 3,
@@ -646,7 +649,8 @@
         "velcro_fit"
       ],
       "images": [
-        "/demo-shoes/woopy-sneaker-ivory.jpg"
+        "/demo-shoes/woopy-sneaker-ivory.jpg",
+        "/demo-shoes/woopy-sneaker-ivory-exploded.jpg"
       ],
       "badge": "new",
       "isActive": true,
@@ -717,8 +721,8 @@
           "stockQty": 1
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     },
     {
       "id": 2,
@@ -744,7 +748,8 @@
         "flex_sole"
       ],
       "images": [
-        "/demo-shoes/papi-sandal-blush.jpg"
+        "/demo-shoes/papi-sandal-blush.jpg",
+        "/demo-shoes/papi-sandal-blush-exploded.jpg"
       ],
       "badge": "ortho",
       "isActive": true,
@@ -785,8 +790,8 @@
           "stockQty": 2
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     },
     {
       "id": 1,
@@ -812,7 +817,8 @@
         "flex_sole"
       ],
       "images": [
-        "/demo-shoes/papi-sandal-sand.jpg"
+        "/demo-shoes/papi-sandal-sand.jpg",
+        "/demo-shoes/papi-sandal-sand-exploded.jpg"
       ],
       "badge": "hit",
       "isActive": true,
@@ -853,8 +859,8 @@
           "stockQty": 3
         }
       ],
-      "createdAt": "2026-12-16 16:29:56",
-      "updatedAt": "2026-12-16 16:29:56"
+      "createdAt": "2026-12-16 16:47:44",
+      "updatedAt": "2026-12-16 16:47:44"
     }
   ]
 }

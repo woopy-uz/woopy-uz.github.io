@@ -169,9 +169,9 @@ export function OrthoPhotoStage({
         }}
       />
 
-      {/* Top instruction pill */}
+      {/* Top-right instruction pill (clears top-left Photo/Layers switcher cleanly) */}
       {showPins && !activePin && (
-        <div className="pointer-events-none absolute top-2.5 left-2.5 z-10">
+        <div className="pointer-events-none hidden sm:block absolute top-3 right-3 z-10">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/88 backdrop-blur-xs px-2.5 py-1 text-[11px] font-semibold text-[var(--ink-secondary)] border border-[var(--border-hairline)]">
             <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-sage)]" />
             {t.inspectPhotoHint}
