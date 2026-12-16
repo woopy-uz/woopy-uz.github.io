@@ -87,7 +87,7 @@ export function InteractiveBrandTitle({ onClick }: InteractiveBrandTitleProps) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -10, opacity: 0 }}
             transition={{ duration: 0.22 }}
-            className="text-[10.5px] font-medium text-[var(--ink-muted)] group-hover:text-[var(--accent-gold)] transition-colors"
+            className="text-[10px] sm:text-[10.5px] font-medium whitespace-nowrap text-[var(--ink-muted)] group-hover:text-[var(--accent-gold)] transition-colors"
           >
             {t.brandTaglines[taglineIdx]}
           </motion.div>

@@ -414,7 +414,7 @@ export function StorefrontApp() {
           {/* Tablet / Laptop / Desktop Primary Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-5 lg:gap-7 text-[13px] lg:text-[14px] font-medium text-[var(--ink-secondary)]"
+            className="hidden md:flex items-center gap-4 lg:gap-5 text-[13px] lg:text-[13.5px] font-medium text-[var(--ink-secondary)] shrink-0"
           >
             <button
               type="button"
@@ -448,7 +448,7 @@ export function StorefrontApp() {
 
           <div className="flex items-center gap-1.5 md:gap-2.5 shrink-0">
             {/* Inline Search Field on Large Desktop (xl+) */}
-            <div className="relative hidden xl:block w-[258px]">
+            <div className="relative hidden xl:block w-[228px]">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]" />
               <input
                 type="search"
@@ -514,7 +514,7 @@ export function StorefrontApp() {
               {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
             </motion.button>
 
-            {/* Compare Button in Header (appears when 1-3 items are selected — zero floating overlap!) */}
+            {/* Compact Compare Icon in Desktop Header (mobile uses the full inline Compare button above catalog) */}
             <AnimatePresence>
               {compareIds.length > 0 && (
                 <motion.button
@@ -528,13 +528,11 @@ export function StorefrontApp() {
                     setCompareOpen(true);
                   }}
                   aria-label={`${t.compareButtonLabel} (${compareIds.length})`}
-                  className="relative flex h-8.5 w-8.5 md:h-9 md:w-auto md:px-3 md:gap-1.5 items-center justify-center rounded-full border border-[var(--accent-gold)]/60 bg-[var(--accent-gold-soft)] text-[var(--ink-primary)] hover:border-[var(--accent-gold)] transition-colors"
+                  title={t.compareButtonLabel}
+                  className="hidden md:flex relative h-9 w-9 items-center justify-center rounded-full border border-[var(--accent-gold)]/60 bg-[var(--accent-gold-soft)] text-[var(--ink-primary)] hover:border-[var(--accent-gold)] transition-colors"
                 >
                   <Scale className="h-4 w-4 text-[var(--accent-gold)]" />
-                  <span className="hidden md:inline text-[12px] font-semibold">
-                    {t.compareButtonLabel}
-                  </span>
-                  <span className="absolute -top-1 -right-1 md:static flex h-4 min-w-[16px] md:h-4.5 md:min-w-[18px] items-center justify-center rounded-full bg-[var(--ink-primary)] px-1 text-[9.5px] md:text-[10.5px] font-bold text-white tabular-nums">
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--ink-primary)] px-1 text-[9.5px] font-bold text-white tabular-nums">
                     {compareIds.length}
                   </span>
                 </motion.button>
