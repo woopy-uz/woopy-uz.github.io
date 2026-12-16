@@ -1,0 +1,18 @@
+:root {
+  --bg-canvas: #faf8f4;
+  --bg-surface: #ffffff;
+  --bg-linen: #f1ece3;
+  --bg-linen-deep: #e6dfd2;
+  --border-hairline: #e8e1d6;
+  --ink-primary: #1c1917;
+  --ink-secondary: #4a433c;
+  --ink-muted: #6e655b;
+  --accent-gold: #b58e43;
+  --accent-gold-soft: #f5eedf;
+  --accent-sage: #2d6a5b;
+  --accent-sage-soft: #e7f1ee;
+  --accent-alert: #b84a39;
+  --accent-alert-soft: #faecea;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}

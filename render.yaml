@@ -1,0 +1,21 @@
+# Render Blueprint — Full-Stack Deployment (Storefront + Live Admin Panel + SQLite)
+# Connect this GitHub repository in https://dashboard.render.com -> New -> Blueprint
+services:
+  - type: web
+    name: woopy-papi-store
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/settings
+    envVars:
+      - key: NODE_VERSION
+        value: '22.14.0'
+      - key: ADMIN_USERNAME
+        value: woopy_admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_PATH
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
