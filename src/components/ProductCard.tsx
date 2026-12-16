@@ -168,23 +168,25 @@ export function ProductCard({
       }}
       onPointerMove={handlePointerMove}
       onPointerLeave={resetTilt}
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{
         opacity: 1,
         y: 0,
-        rotateX: tilt.rx,
-        rotateY: tilt.ry,
+        rotateX: tilt.active ? tilt.rx : 0,
+        rotateY: tilt.active ? tilt.ry : 0,
       }}
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.975 }}
       transition={{
-        opacity: { duration: 0.28, delay: Math.min(index * 0.045, 0.25) },
-        y: { type: 'spring', stiffness: 360, damping: 26 },
+        opacity: { duration: 0.24, delay: Math.min(index * 0.04, 0.2) },
+        y: { type: 'spring', stiffness: 360, damping: 28 },
         rotateX: { type: 'spring', stiffness: 280, damping: 24 },
         rotateY: { type: 'spring', stiffness: 280, damping: 24 },
       }}
-      style={{ transformPerspective: 800, transformStyle: 'preserve-3d' }}
-      className="group relative flex cursor-pointer flex-col text-left bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-hairline)] overflow-hidden will-change-transform transition-shadow duration-300 hover:border-[var(--accent-gold)]/70 hover:shadow-[0_14px_30px_rgba(28,25,23,0.09)]"
+      style={
+        tilt.active
+          ? { transformPerspective: 800, transformStyle: 'preserve-3d' }
+          : undefined
+      }
+      className="group relative flex cursor-pointer flex-col text-left bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-hairline)] overflow-hidden transition-[box-shadow,border-color,transform] duration-250 md:hover:-translate-y-1 hover:border-[var(--accent-gold)]/70 hover:shadow-[0_14px_30px_rgba(28,25,23,0.09)] active:scale-[0.99]"
     >
       {/* Subtle warm specular sheen on 3D tilt */}
       <span

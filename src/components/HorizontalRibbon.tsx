@@ -97,7 +97,7 @@ export function HorizontalRibbon({
         onMouseUp={endMouseDrag}
         onMouseLeave={endMouseDrag}
         onClickCapture={onClickCapture}
-        className={`flex overflow-x-auto no-scrollbar scroll-smooth select-none cursor-grab active:cursor-grabbing ${className}`}
+        className={`flex overflow-x-auto overscroll-x-contain touch-pan-x no-scrollbar scroll-smooth select-none cursor-grab active:cursor-grabbing ${className}`}
       >
         {children}
       </div>

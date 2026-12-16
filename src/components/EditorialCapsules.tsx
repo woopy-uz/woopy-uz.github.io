@@ -73,8 +73,8 @@ export function EditorialCapsules({
         )}
       </div>
 
-      {/* Mobile horizontal swipe cards -> Desktop asymmetric 1.25 / 1 / 1 editorial row */}
-      <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory md:grid md:grid-cols-12 md:gap-4 md:overflow-visible md:pb-0">
+      {/* Mobile stacked full-width editorial cards (zero horizontal drift) -> Desktop asymmetric 5/4/3 row */}
+      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12 md:gap-4">
         {CAPSULE_SPECS.map((spec, idx) => {
           const copy = t.capsules[spec.id];
           const active = activeCapsule === spec.id;
@@ -88,7 +88,7 @@ export function EditorialCapsules({
                 hapticTap('medium');
                 onSelectCapsule(active ? null : spec.id);
               }}
-              className={`group relative snap-start shrink-0 w-[262px] sm:w-[290px] md:w-auto ${colClass} flex items-stretch justify-between gap-3 overflow-hidden rounded-[22px] border p-3.5 md:p-4 text-left transition-all ${
+              className={`group relative w-full min-w-0 ${colClass} flex items-stretch justify-between gap-3 overflow-hidden rounded-[22px] border p-3.5 md:p-4 text-left transition-all ${
                 spec.surfaceClass
               } ${
                 active

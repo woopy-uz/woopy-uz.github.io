@@ -133,7 +133,7 @@ export function HeroSection({
         {/* Responsive editorial layout: 1-column stack on mobile, 2-column flagship split on tablet/laptop/PC */}
         <div className="relative z-10 grid grid-cols-1 gap-3.5 md:grid-cols-[1.08fr_0.92fr] lg:grid-cols-[1.12fr_0.88fr] md:gap-x-8 lg:gap-x-12 md:gap-y-5 md:items-center">
           {/* Column 1, Row 1: Top bar + Kinetic Editorial Headline */}
-          <div className="space-y-3.5 md:space-y-4 md:col-start-1 md:row-start-1 md:self-end">
+          <div className="min-w-0 space-y-3.5 md:space-y-4 md:col-start-1 md:row-start-1 md:self-end">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <motion.button
@@ -201,7 +201,7 @@ export function HeroSection({
           </div>
 
           {/* Column 2 (spans 2 rows on tablet/desktop): Interactive Photorealistic Lookbook Stage */}
-          <div className="md:col-start-2 md:row-start-1 md:row-span-2">
+          <div className="min-w-0 md:col-start-2 md:row-start-1 md:row-span-2">
             <OrthoPhotoStage
               image={matchedProduct?.images[0] ?? stageSpec.image}
               alt={matchedProduct ? pickText(matchedProduct.titleRu, matchedProduct.titleUz) : 'Woopy Papi'}
@@ -218,8 +218,8 @@ export function HeroSection({
           </div>
 
           {/* Column 1, Row 2: Quick Showcase Switcher Pills + Dual Boutique CTA Row */}
-          <div className="space-y-3.5 md:space-y-4 md:col-start-1 md:row-start-2 md:self-start">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar md:flex-wrap md:overflow-visible">
+          <div className="min-w-0 space-y-3.5 md:space-y-4 md:col-start-1 md:row-start-2 md:self-start">
+            <div className="flex flex-wrap items-center gap-1.5">
               {STAGE_CATEGORIES.map((sc) => {
                 const active = stageSpec.category === sc.category;
                 return (

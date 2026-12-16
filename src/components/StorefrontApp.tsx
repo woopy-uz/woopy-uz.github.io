@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDownUp,
   ArrowUp,
+  ChevronDown,
   Clock,
   GalleryHorizontalEnd,
   Heart,
@@ -103,10 +104,9 @@ export function StorefrontApp() {
   const [onlyDiscounts, setOnlyDiscounts] = useState(false);
   const [activeCapsule, setActiveCapsule] = useState<CapsuleId | null>(null);
   const [sortMode, setSortMode] = useState<SortMode>('featured');
-  // Mobile defaults to swipeable feed; tablet/laptop/PC defaults to full multi-column boutique grid
-  const [catalogView, setCatalogView] = useState<'feed' | 'grid'>(() =>
-    typeof window !== 'undefined' && window.innerWidth >= 768 ? 'grid' : 'feed',
-  );
+  // Default to clean vertical 2/3/4-column boutique grid on all screens (prevents accidental sideways swipe on phones)
+  const [catalogView, setCatalogView] = useState<'feed' | 'grid'>('grid');
+  const [mobileSizesOpen, setMobileSizesOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -128,7 +128,6 @@ export function StorefrontApp() {
       return true;
     }
   });
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   const catalogRef = useRef<HTMLDivElement | null>(null);
@@ -162,13 +161,10 @@ export function StorefrontApp() {
     setCompareOpen(false);
   }, []);
 
-  // Thin gold scroll progress bar + scroll-to-top button visibility
+  // Scroll-to-top button visibility
   useEffect(() => {
     const onScroll = () => {
-      const top = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(docHeight > 0 ? Math.min(100, Math.max(0, (top / docHeight) * 100)) : 0);
-      setShowScrollTop(top > 520);
+      setShowScrollTop(window.scrollY > 520);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -408,9 +404,9 @@ export function StorefrontApp() {
         )}
       </AnimatePresence>
 
-      {/* Full-width Sticky Boutique Header (adapts smoothly from 390px mobile to 1920px PC) */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-2 md:gap-4 px-3.5 py-2.5 md:px-6 md:py-3.5 lg:px-8">
+      {/* Normal-flow Boutique Header (scrolls smoothly away with the page — never glued to the top) */}
+      <header className="relative z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+        <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-2 md:gap-4 px-3 py-2.5 md:px-6 md:py-3.5 lg:px-8">
           <InteractiveBrandTitle
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           />
@@ -606,16 +602,6 @@ export function StorefrontApp() {
             </motion.div>
           )}
         </AnimatePresence>
-        {/* Thin Gold Scroll Progress Hairline */}
-        <div
-          aria-hidden="true"
-          className="h-[2px] w-full bg-transparent overflow-hidden"
-        >
-          <div
-            className="h-full bg-[linear-gradient(90deg,#B58E43_0%,#DFBE75_55%,#2D6A5B_100%)] transition-[width] duration-75"
-            style={{ width: `${scrollProgress}%` }}
-          />
-        </div>
       </header>
 
       {/* Main Centered Boutique Content */}
@@ -697,7 +683,7 @@ export function StorefrontApp() {
           <div className="px-4 md:px-6 lg:px-8 space-y-2.5">
             <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between min-w-0">
               <div className="flex items-center justify-between gap-2 shrink-0 min-w-0">
-                <div className="flex items-center gap-1 md:gap-1.5 overflow-x-auto no-scrollbar">
+                <div className="flex flex-wrap items-center gap-1 md:gap-1.5">
                   {GENDERS.map((g) => (
                     <button
                       key={g}
@@ -745,60 +731,147 @@ export function StorefrontApp() {
                 )}
               </div>
 
-              {/* Size quick filter */}
+              {/* Size quick filter: Mobile compact in-screen grid (zero off-screen overflow) + Desktop bounded ribbon */}
               {availableSizes.length > 0 && (
-                <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <div className="min-w-0 flex-1 max-w-full">
-                    <HorizontalRibbon
-                      className="items-center gap-1.5 pb-0.5"
-                      scrollStepPx={180}
-                      showArrows={true}
-                      ariaLabel={t.sizeFilterLabel}
-                    >
-                      <span className="inline-flex items-center gap-1 shrink-0 text-[11.5px] md:text-[12px] font-medium text-[var(--ink-muted)] mr-1">
-                        <SlidersHorizontal className="h-3 w-3" />
-                        EU:
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setSizeFilter(null)}
-                        className={`shrink-0 rounded-lg px-2.5 py-1 text-[12px] font-semibold border transition-colors ${
-                          sizeFilter === null
-                            ? 'border-[var(--accent-gold)] bg-[var(--accent-gold-soft)] text-[var(--ink-primary)]'
-                            : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:border-[var(--accent-gold)]'
-                        }`}
-                      >
-                        {t.allSizes}
-                      </button>
-                      {availableSizes.map((sz) => (
-                        <button
-                          key={sz}
-                          type="button"
-                          onClick={() => setSizeFilter(sizeFilter === sz ? null : sz)}
-                          className={`shrink-0 rounded-lg min-w-[34px] px-2 py-1 text-[12px] font-semibold border tabular-nums transition-colors ${
-                            sizeFilter === sz
-                              ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
-                              : childProfile?.euSize === sz
-                                ? 'border-[var(--accent-sage)]/60 bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
-                                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--accent-gold)]'
-                          }`}
-                        >
-                          {sz}
-                        </button>
-                      ))}
-                    </HorizontalRibbon>
-                  </div>
-
-                  {hasActiveFilters && (
+                <>
+                  {/* Mobile (<md): collapsible 6/7-column EU size grid fitting 100% inside viewport */}
+                  <div className="md:hidden space-y-2">
                     <button
                       type="button"
-                      onClick={resetFilters}
-                      className="hidden lg:inline-flex shrink-0 pl-2.5 border-l border-[var(--border-hairline)] text-[12.5px] font-semibold text-[var(--accent-gold)] hover:underline"
+                      aria-expanded={mobileSizesOpen}
+                      onClick={() => {
+                        hapticTap('light');
+                        setMobileSizesOpen((v) => !v);
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[12.5px] font-semibold transition-colors ${
+                        sizeFilter !== null
+                          ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)]'
+                      }`}
                     >
-                      {t.clearFilters}
+                      <span className="inline-flex items-center gap-2 min-w-0">
+                        <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
+                        <span className="truncate tabular-nums">
+                          {t.sizeFilterLabel}:{' '}
+                          <strong>
+                            {sizeFilter !== null
+                              ? `${sizeFilter} EU`
+                              : `${t.allSizes} (${availableSizes[0]}–${availableSizes[availableSizes.length - 1]} EU)`}
+                          </strong>
+                        </span>
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-[var(--ink-muted)] transition-transform duration-200 ${
+                          mobileSizesOpen ? 'rotate-180' : ''
+                        }`}
+                      />
                     </button>
-                  )}
-                </div>
+
+                    <AnimatePresence initial={false}>
+                      {mobileSizesOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.18 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="grid grid-cols-6 sm:grid-cols-7 gap-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                hapticTap('light');
+                                setSizeFilter(null);
+                                setMobileSizesOpen(false);
+                              }}
+                              className={`col-span-2 rounded-lg py-1.5 text-[12px] font-semibold border transition-colors ${
+                                sizeFilter === null
+                                  ? 'border-[var(--accent-gold)] bg-[var(--accent-gold-soft)] text-[var(--ink-primary)]'
+                                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-muted)]'
+                              }`}
+                            >
+                              {t.allSizes}
+                            </button>
+                            {availableSizes.map((sz) => (
+                              <button
+                                key={sz}
+                                type="button"
+                                onClick={() => {
+                                  hapticTap('light');
+                                  setSizeFilter(sizeFilter === sz ? null : sz);
+                                  setMobileSizesOpen(false);
+                                }}
+                                className={`rounded-lg py-1.5 text-[12px] font-semibold border tabular-nums transition-colors ${
+                                  sizeFilter === sz
+                                    ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
+                                    : childProfile?.euSize === sz
+                                      ? 'border-[var(--accent-sage)]/60 bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
+                                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]'
+                                }`}
+                              >
+                                {sz}
+                              </button>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  {/* Tablet / Desktop (md+): bounded horizontal ribbon with scroll arrows */}
+                  <div className="hidden md:flex items-center gap-2 min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 max-w-full">
+                      <HorizontalRibbon
+                        className="items-center gap-1.5 pb-0.5"
+                        scrollStepPx={180}
+                        showArrows={true}
+                        ariaLabel={t.sizeFilterLabel}
+                      >
+                        <span className="inline-flex items-center gap-1 shrink-0 text-[12px] font-medium text-[var(--ink-muted)] mr-1">
+                          <SlidersHorizontal className="h-3 w-3" />
+                          EU:
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSizeFilter(null)}
+                          className={`shrink-0 rounded-lg px-2.5 py-1 text-[12px] font-semibold border transition-colors ${
+                            sizeFilter === null
+                              ? 'border-[var(--accent-gold)] bg-[var(--accent-gold-soft)] text-[var(--ink-primary)]'
+                              : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:border-[var(--accent-gold)]'
+                          }`}
+                        >
+                          {t.allSizes}
+                        </button>
+                        {availableSizes.map((sz) => (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => setSizeFilter(sizeFilter === sz ? null : sz)}
+                            className={`shrink-0 rounded-lg min-w-[34px] px-2 py-1 text-[12px] font-semibold border tabular-nums transition-colors ${
+                              sizeFilter === sz
+                                ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
+                                : childProfile?.euSize === sz
+                                  ? 'border-[var(--accent-sage)]/60 bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
+                                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--accent-gold)]'
+                            }`}
+                          >
+                            {sz}
+                          </button>
+                        ))}
+                      </HorizontalRibbon>
+                    </div>
+
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="hidden lg:inline-flex shrink-0 pl-2.5 border-l border-[var(--border-hairline)] text-[12.5px] font-semibold text-[var(--accent-gold)] hover:underline"
+                      >
+                        {t.clearFilters}
+                      </button>
+                    )}
+                  </div>
+                </>
               )}
             </div>
 

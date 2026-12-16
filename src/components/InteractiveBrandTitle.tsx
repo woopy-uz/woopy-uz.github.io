@@ -31,10 +31,10 @@ export function InteractiveBrandTitle({ onClick }: InteractiveBrandTitleProps) {
     <button
       type="button"
       onClick={triggerWave}
-      className="group text-left focus:outline-none select-none"
+      className="group min-w-0 shrink text-left focus:outline-none select-none"
       aria-label="WOOPY PAPI"
     >
-      <div className="flex items-baseline font-display text-[24px] md:text-[27px] lg:text-[29px] font-semibold tracking-[0.05em] leading-none text-[var(--ink-primary)]">
+      <div className="flex items-baseline font-display text-[20px] sm:text-[23px] md:text-[27px] lg:text-[29px] font-semibold tracking-[0.04em] sm:tracking-[0.05em] leading-none text-[var(--ink-primary)] whitespace-nowrap">
         {LETTERS.map((ch, idx) => {
           const isSpace = ch === ' ';
           const isHovered = hoveredIdx === idx;
