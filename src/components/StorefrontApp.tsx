@@ -364,7 +364,7 @@ export function StorefrontApp() {
       : t.categories[category];
 
   return (
-    <div className="min-h-dvh bg-[var(--bg-canvas)] flex flex-col">
+    <div className="min-h-dvh bg-[var(--bg-canvas)] flex flex-col overflow-x-clip">
       {/* 3D Orbital Boutique Loading Intro */}
       <Boutique3DLoader ready={!loading} />
 
@@ -620,7 +620,7 @@ export function StorefrontApp() {
 
       {/* Main Centered Boutique Content */}
       <main
-        className={`mx-auto w-full max-w-[1280px] flex-1 ${totalCount > 0 ? 'pb-38 md:pb-24' : 'pb-24 md:pb-12'}`}
+        className={`mx-auto w-full max-w-[1280px] min-w-0 flex-1 ${totalCount > 0 ? 'pb-38 md:pb-24' : 'pb-24 md:pb-12'}`}
       >
         {/* Top News Stories Strip */}
         <NewsStoriesBar onAction={handleNewsAction} />
@@ -695,8 +695,8 @@ export function StorefrontApp() {
 
           {/* Gender + EU Size + Child Profile rail */}
           <div className="px-4 md:px-6 lg:px-8 space-y-2.5">
-            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between min-w-0">
+              <div className="flex items-center justify-between gap-2 shrink-0 min-w-0">
                 <div className="flex items-center gap-1 md:gap-1.5 overflow-x-auto no-scrollbar">
                   {GENDERS.map((g) => (
                     <button
@@ -747,45 +747,47 @@ export function StorefrontApp() {
 
               {/* Size quick filter */}
               {availableSizes.length > 0 && (
-                <div className="flex items-center gap-2 min-w-0">
-                  <HorizontalRibbon
-                    className="items-center gap-1.5 pb-0.5"
-                    scrollStepPx={180}
-                    showArrows={false}
-                    ariaLabel={t.sizeFilterLabel}
-                  >
-                    <span className="inline-flex items-center gap-1 shrink-0 text-[11.5px] md:text-[12px] font-medium text-[var(--ink-muted)] mr-1">
-                      <SlidersHorizontal className="h-3 w-3" />
-                      EU:
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSizeFilter(null)}
-                      className={`shrink-0 rounded-lg px-2.5 py-1 text-[12px] font-semibold border transition-colors ${
-                        sizeFilter === null
-                          ? 'border-[var(--accent-gold)] bg-[var(--accent-gold-soft)] text-[var(--ink-primary)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:border-[var(--accent-gold)]'
-                      }`}
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 max-w-full">
+                    <HorizontalRibbon
+                      className="items-center gap-1.5 pb-0.5"
+                      scrollStepPx={180}
+                      showArrows={true}
+                      ariaLabel={t.sizeFilterLabel}
                     >
-                      {t.allSizes}
-                    </button>
-                    {availableSizes.map((sz) => (
+                      <span className="inline-flex items-center gap-1 shrink-0 text-[11.5px] md:text-[12px] font-medium text-[var(--ink-muted)] mr-1">
+                        <SlidersHorizontal className="h-3 w-3" />
+                        EU:
+                      </span>
                       <button
-                        key={sz}
                         type="button"
-                        onClick={() => setSizeFilter(sizeFilter === sz ? null : sz)}
-                        className={`shrink-0 rounded-lg min-w-[34px] px-2 py-1 text-[12px] font-semibold border tabular-nums transition-colors ${
-                          sizeFilter === sz
-                            ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
-                            : childProfile?.euSize === sz
-                              ? 'border-[var(--accent-sage)]/60 bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
-                              : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--accent-gold)]'
+                        onClick={() => setSizeFilter(null)}
+                        className={`shrink-0 rounded-lg px-2.5 py-1 text-[12px] font-semibold border transition-colors ${
+                          sizeFilter === null
+                            ? 'border-[var(--accent-gold)] bg-[var(--accent-gold-soft)] text-[var(--ink-primary)]'
+                            : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:border-[var(--accent-gold)]'
                         }`}
                       >
-                        {sz}
+                        {t.allSizes}
                       </button>
-                    ))}
-                  </HorizontalRibbon>
+                      {availableSizes.map((sz) => (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() => setSizeFilter(sizeFilter === sz ? null : sz)}
+                          className={`shrink-0 rounded-lg min-w-[34px] px-2 py-1 text-[12px] font-semibold border tabular-nums transition-colors ${
+                            sizeFilter === sz
+                              ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
+                              : childProfile?.euSize === sz
+                                ? 'border-[var(--accent-sage)]/60 bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
+                                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--accent-gold)]'
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      ))}
+                    </HorizontalRibbon>
+                  </div>
 
                   {hasActiveFilters && (
                     <button

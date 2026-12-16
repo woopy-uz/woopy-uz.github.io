@@ -87,7 +87,7 @@ export function HorizontalRibbon({
   };
 
   return (
-    <div className="relative group/ribbon">
+    <div className="relative group/ribbon w-full min-w-0 max-w-full">
       <div
         ref={scrollerRef}
         role="region"
