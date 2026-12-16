@@ -156,16 +156,7 @@ export function ProductCard({
   };
 
   return (
-    <motion.div
-      role="button"
-      tabIndex={0}
-      onClick={() => onSelect(product)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect(product);
-        }
-      }}
+    <motion.article
       onPointerMove={handlePointerMove}
       onPointerLeave={resetTilt}
       initial={{ opacity: 0, y: 12 }}
@@ -186,7 +177,7 @@ export function ProductCard({
           ? { transformPerspective: 800, transformStyle: 'preserve-3d' }
           : undefined
       }
-      className="group relative flex cursor-pointer flex-col text-left bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-hairline)] overflow-hidden transition-[box-shadow,border-color,transform] duration-250 md:hover:-translate-y-1 hover:border-[var(--accent-gold)]/70 hover:shadow-[0_14px_30px_rgba(28,25,23,0.09)] active:scale-[0.99]"
+      className="group relative flex flex-col text-left bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-hairline)] overflow-hidden transition-[box-shadow,border-color,transform] duration-250 md:hover:-translate-y-1 hover:border-[var(--accent-gold)]/70 hover:shadow-[0_14px_30px_rgba(28,25,23,0.09)]"
     >
       {/* Subtle warm specular sheen on 3D tilt */}
       <span
@@ -199,26 +190,35 @@ export function ProductCard({
       />
 
       <div className="relative aspect-[3/4] w-full bg-[#F6F2EA] overflow-hidden">
-        <img
-          src={cover}
-          alt={title}
-          loading="lazy"
-          className={`h-full w-full object-cover transition-all duration-400 ${
-            secondPhoto ? 'group-hover:opacity-0 group-hover:scale-[1.03]' : 'group-hover:scale-[1.04]'
-          }`}
-        />
-        {secondPhoto && (
+        <button
+          type="button"
+          onClick={() => onSelect(product)}
+          aria-label={title}
+          className="block h-full w-full cursor-pointer text-left focus:outline-none"
+        >
           <img
-            src={secondPhoto}
-            alt=""
-            aria-hidden="true"
+            src={cover}
+            alt={title}
             loading="lazy"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 scale-[1.02] transition-all duration-400 group-hover:opacity-100 group-hover:scale-[1.05]"
+            className={`h-full w-full object-cover transition-all duration-400 ${
+              secondPhoto
+                ? 'group-hover:opacity-0 group-hover:scale-[1.03]'
+                : 'group-hover:scale-[1.04]'
+            }`}
           />
-        )}
+          {secondPhoto && (
+            <img
+              src={secondPhoto}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 scale-[1.02] transition-all duration-400 group-hover:opacity-100 group-hover:scale-[1.05]"
+            />
+          )}
+        </button>
 
         {(product.badge || discount.hasDiscount) && (
-          <div className="absolute top-2.5 left-2.5 z-10 flex flex-wrap items-center gap-1 max-w-[calc(100%-52px)]">
+          <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 flex flex-wrap items-center gap-1 max-w-[calc(100%-52px)]">
             {discount.hasDiscount && (
               <span className="px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide bg-[var(--accent-alert)] text-white shadow-xs tabular-nums">
                 -{discount.percentOff}%
@@ -234,18 +234,21 @@ export function ProductCard({
           </div>
         )}
 
-        {/* Top-right action stack: Wishlist Heart + Compare Scale */}
-        <div className="absolute top-2 right-2 z-20 flex flex-col gap-1.5">
+        {/* Top-right action stack: Wishlist Heart + Compare Scale (true sibling buttons, never nested) */}
+        <div
+          onPointerEnter={resetTilt}
+          className="absolute top-2 right-2 z-20 flex flex-col gap-1.5"
+        >
           <motion.button
             type="button"
             whileTap={{ scale: 0.82 }}
             onClick={handleFavoriteClick}
-            aria-label={favored ? t.removedFromWishlist : t.addedToWishlist}
+            aria-label={favored ? t.removeFromWishlistLabel : t.addToWishlistLabel}
             aria-pressed={favored}
             className={`flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-xs transition-colors ${
               favored
-                ? 'bg-white/95 border-[#D65A62]/30 text-[#D65A62] shadow-xs'
-                : 'bg-white/84 border-white/60 text-[var(--ink-secondary)] hover:text-[#D65A62]'
+                ? 'bg-white border-[#D65A62]/40 text-[#D65A62] shadow-xs'
+                : 'bg-white/95 border-[var(--border-hairline)] text-[var(--ink-primary)] shadow-xs hover:text-[#D65A62]'
             }`}
           >
             <Heart
@@ -260,10 +263,10 @@ export function ProductCard({
             aria-label={t.compareButtonLabel}
             aria-pressed={compared}
             title={t.compareButtonLabel}
-            className={`flex h-7 w-7 self-center items-center justify-center rounded-full border backdrop-blur-xs transition-colors ${
+            className={`flex h-7.5 w-7.5 self-center items-center justify-center rounded-full border backdrop-blur-xs transition-colors ${
               compared
                 ? 'bg-[var(--ink-primary)] border-[var(--ink-primary)] text-white shadow-xs'
-                : 'bg-white/82 border-white/60 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                : 'bg-white/95 border-[var(--border-hairline)] text-[var(--ink-primary)] shadow-xs hover:border-[var(--accent-gold)]'
             }`}
           >
             <Scale className="h-3.5 w-3.5" />
@@ -286,28 +289,32 @@ export function ProductCard({
 
         {/* Child Foot Size Match Badge */}
         {hasChildSize && childProfile && (
-          <span className="absolute bottom-2 left-2 z-10 inline-flex items-center gap-1 rounded-full bg-[var(--accent-sage)]/95 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-xs tabular-nums">
+          <span className="pointer-events-none absolute bottom-2 left-2 z-10 inline-flex items-center gap-1 rounded-full bg-[var(--accent-sage)]/95 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-xs tabular-nums">
             <Check className="h-3 w-3" />
             {t.yourSizeInStock} {childProfile.euSize}
           </span>
         )}
 
-        <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-white/88 backdrop-blur-xs text-[11px] font-medium text-[var(--ink-secondary)]">
+        <span className="pointer-events-none absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-white/92 backdrop-blur-xs text-[11px] font-medium text-[var(--ink-secondary)]">
           {product.line}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-3 gap-2">
-        <div>
-          <h3 className="text-[13px] sm:text-[13.5px] leading-snug font-semibold text-[var(--ink-primary)] line-clamp-2">
+        <button
+          type="button"
+          onClick={() => onSelect(product)}
+          className="text-left focus:outline-none cursor-pointer"
+        >
+          <h3 className="text-[12.5px] sm:text-[13.5px] leading-snug font-semibold text-[var(--ink-primary)] line-clamp-2 hover:text-[var(--accent-gold)] transition-colors">
             {title}
           </h3>
           <p className="mt-0.5 text-[11px] sm:text-[11.5px] text-[var(--ink-muted)] truncate">
             {pickText(product.upperMaterialRu, product.upperMaterialUz)}
           </p>
-        </div>
+        </button>
 
-        <div className="space-y-2">
+        <div onPointerEnter={resetTilt} className="space-y-2">
           <div className="space-y-0.5 tabular-nums">
             <div className="flex items-baseline gap-1.5 flex-wrap">
               <span className="text-[13.5px] sm:text-[14px] font-bold text-[var(--ink-primary)]">
@@ -335,9 +342,9 @@ export function ProductCard({
             </div>
           </div>
 
-          {/* Interactive 1-tap size chips + quick add button */}
+          {/* Interactive 1-tap size chips + quick add button (outside card-open click handler!) */}
           {inStockSizes.length > 0 ? (
-            <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-[var(--border-hairline)]/80">
+            <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-[var(--border-hairline)]/80">
               <div className="flex items-center gap-1 min-w-0 flex-wrap">
                 {inStockSizes.length === 1 && inStockSizes[0].euSize === 0 ? (
                   <span className="rounded-md bg-[var(--accent-sage-soft)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--accent-sage)]">
@@ -351,12 +358,13 @@ export function ProductCard({
                         <button
                           key={s.euSize}
                           type="button"
+                          aria-pressed={selected}
                           onClick={(e) => {
                             e.stopPropagation();
                             hapticTap('light');
                             setPickedSize(s.euSize);
                           }}
-                          className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums border transition-colors ${
+                          className={`min-h-[24px] min-w-[26px] rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums border transition-colors ${
                             selected
                               ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-white'
                               : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--accent-gold)]'
@@ -367,9 +375,13 @@ export function ProductCard({
                       );
                     })}
                     {inStockSizes.length > quickSizes.length && (
-                      <span className="text-[10px] font-medium text-[var(--ink-muted)] tabular-nums">
+                      <button
+                        type="button"
+                        onClick={() => onSelect(product)}
+                        className="text-[10px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink-primary)] tabular-nums px-0.5"
+                      >
                         +{inStockSizes.length - quickSizes.length}
-                      </span>
+                      </button>
                     )}
                   </>
                 )}
@@ -402,6 +414,6 @@ export function ProductCard({
           )}
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 }

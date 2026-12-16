@@ -9,10 +9,16 @@ import { hapticTap } from '@/lib/telegram';
 interface FloatingCartBarProps {
   settings: StoreSettings | null;
   visible: boolean;
+  showOnDesktop?: boolean;
   onOpenCart: () => void;
 }
 
-export function FloatingCartBar({ settings, visible, onOpenCart }: FloatingCartBarProps) {
+export function FloatingCartBar({
+  settings,
+  visible,
+  showOnDesktop = true,
+  onOpenCart,
+}: FloatingCartBarProps) {
   const { items, totalCount, subtotalUzs } = useCart();
   const { t, formatPrice } = useLocale();
 
@@ -27,7 +33,9 @@ export function FloatingCartBar({ settings, visible, onOpenCart }: FloatingCartB
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 24, scale: 0.96 }}
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-          className="pointer-events-none fixed bottom-[76px] left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 px-4 md:bottom-6 md:left-auto md:right-6 md:translate-x-0 md:max-w-[390px] md:px-0"
+          className={`pointer-events-none fixed bottom-[74px] left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 px-4 md:bottom-5 md:left-auto md:right-6 md:translate-x-0 md:max-w-[330px] md:px-0 ${
+            showOnDesktop ? '' : 'md:hidden'
+          }`}
         >
           <button
             type="button"

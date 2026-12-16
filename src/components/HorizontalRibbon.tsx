@@ -28,8 +28,8 @@ export function HorizontalRibbon({
   const updateScrollState = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    setCanLeft(el.scrollLeft > 4);
-    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    setCanLeft(el.scrollLeft > 12);
+    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 12);
   }, []);
 
   useEffect(() => {
@@ -107,7 +107,7 @@ export function HorizontalRibbon({
           type="button"
           onClick={() => scrollBy(-1)}
           aria-label="Scroll left"
-          className="absolute left-1.5 top-1/2 z-20 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-white/92 backdrop-blur-xs border border-[var(--border-hairline)] text-[var(--ink-primary)] shadow-xs transition-opacity hover:bg-white"
+          className="hidden md:flex absolute left-1 top-1/2 z-20 -translate-y-1/2 h-7 w-7 items-center justify-center rounded-full bg-white/95 backdrop-blur-xs border border-[var(--border-hairline)] text-[var(--ink-primary)] shadow-sm opacity-0 group-hover/ribbon:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-white"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -118,7 +118,7 @@ export function HorizontalRibbon({
           type="button"
           onClick={() => scrollBy(1)}
           aria-label="Scroll right"
-          className="absolute right-1.5 top-1/2 z-20 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-white/92 backdrop-blur-xs border border-[var(--border-hairline)] text-[var(--ink-primary)] shadow-xs transition-opacity hover:bg-white"
+          className="hidden md:flex absolute right-1 top-1/2 z-20 -translate-y-1/2 h-7 w-7 items-center justify-center rounded-full bg-white/95 backdrop-blur-xs border border-[var(--border-hairline)] text-[var(--ink-primary)] shadow-sm opacity-0 group-hover/ribbon:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-white"
         >
           <ChevronRight className="h-4 w-4" />
         </button>

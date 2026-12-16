@@ -49,7 +49,7 @@ export function SizeFinderSheet({
 
   const [tab, setTab] = useState<'calculator' | 'chart'>(initialTab);
   const [footCm, setFootCm] = useState(initialFootCm || childProfile?.footCm || 14.5);
-  const [season, setSeason] = useState<ShoeSeason>('summer');
+  const [season, setSeason] = useState<ShoeSeason>(childProfile?.season ?? 'summer');
   const [childName, setChildName] = useState(childProfile?.name ?? '');
   const [editingId, setEditingId] = useState<string | undefined>(childProfile?.id);
 
@@ -60,6 +60,7 @@ export function SizeFinderSheet({
       setEditingId(undefined);
       setChildName('');
       setFootCm(17.5);
+      setSeason('summer');
       return;
     }
     const targetProfile = childProfile;
@@ -67,14 +68,14 @@ export function SizeFinderSheet({
     setChildName(targetProfile?.name ?? '');
     const targetFoot = targetProfile?.footCm || initialFootCm || 14.5;
     setFootCm(targetFoot);
+    setSeason(targetProfile?.season ?? 'summer');
   }, [open, initialTab, startNewChild, initialFootCm, childProfile, childProfiles.length]);
 
   const rec = recommendSize(footCm, season);
   const seasons: ShoeSeason[] = ['summer', 'demi', 'winter'];
 
-  // Visual proportional foot + allowance ruler (normalized against 26.5 cm max insole for EU 39)
-  const footPct = Math.min(88, Math.max(34, (footCm / 26.5) * 100));
-  const allowancePct = Math.min(100 - footPct, (rec.allowanceCm / 26.5) * 100 + 5);
+  // Keep foot bar capped so the "+0.6 / +0.8 / +1.0" allowance badge NEVER clips even at 24.8 cm
+  const footPct = Math.min(76, Math.max(34, (footCm / 26.5) * 85));
 
   const handleSaveAndApply = (asNew = false) => {
     hapticTap('medium');
@@ -83,6 +84,7 @@ export function SizeFinderSheet({
       name: childName.trim(),
       footCm,
       euSize: rec.euSize,
+      season,
     });
     onApplySize(rec.euSize, footCm);
     onClose();
@@ -187,8 +189,9 @@ export function SizeFinderSheet({
                             setEditingId(prof.id);
                             setChildName(prof.name);
                             setFootCm(prof.footCm);
+                            setSeason(prof.season ?? 'summer');
                           }}
-                          className="px-2.5 py-1.5 tabular-nums"
+                          className="px-2.5 py-1.5 tabular-nums whitespace-nowrap"
                         >
                           {label} · {prof.euSize} EU
                         </button>
@@ -301,21 +304,17 @@ export function SizeFinderSheet({
 
               {/* Animated proportional insole ruler */}
               <div className="space-y-1.5">
-                <div className="relative h-7 w-full overflow-hidden rounded-full bg-[var(--bg-linen)] p-1 flex items-center">
+                <div className="relative h-7 w-full overflow-hidden rounded-full bg-[var(--bg-linen)] p-1 flex items-center gap-0.5">
                   <motion.div
                     animate={{ width: `${footPct}%` }}
                     transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                    className="flex h-full items-center justify-end rounded-l-full bg-[var(--ink-primary)] px-2 text-[10.5px] font-semibold text-white tabular-nums"
+                    className="flex h-full min-w-[92px] items-center justify-end rounded-l-full bg-[var(--ink-primary)] px-2 text-[10.5px] font-semibold text-white tabular-nums whitespace-nowrap"
                   >
                     {t.rulerFootLabel} {footCm.toFixed(1)}
                   </motion.div>
-                  <motion.div
-                    animate={{ width: `${allowancePct}%` }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                    className="flex h-full items-center justify-center rounded-r-full bg-[var(--accent-sage)] px-1.5 text-[10px] font-bold text-white tabular-nums whitespace-nowrap"
-                  >
+                  <div className="flex h-full min-w-[46px] shrink-0 items-center justify-center rounded-r-full bg-[var(--accent-sage)] px-2 text-[10.5px] font-bold text-white tabular-nums whitespace-nowrap">
                     +{rec.allowanceCm}
-                  </motion.div>
+                  </div>
                 </div>
                 <div className="flex justify-between text-[11px] text-[var(--ink-muted)] tabular-nums">
                   <span>

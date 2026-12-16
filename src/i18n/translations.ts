@@ -246,6 +246,13 @@ export interface Translations {
   faqOpenSizeFinder: string;
   faqItems: Array<{ q: string; a: string; hasSizeFinderCta?: boolean }>;
   scrollToTopLabel: string;
+  addToWishlistLabel: string;
+  removeFromWishlistLabel: string;
+  decreaseQtyLabel: string;
+  increaseQtyLabel: string;
+  categoriesAriaLabel: string;
+  materialSpecsTitle: string;
+  footSizeApproxLabel: string;
 }
 
 export const TRANSLATIONS: Record<Locale, Translations> = {
@@ -257,7 +264,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       'Анатомическая колодка, натуральная кожа и супинатор в каждой паре Woopy и Papi.',
     heroCtaSize: 'Подобрать по длине стопы',
     heroCtaCatalog: 'Смотреть коллекцию',
-    searchPlaceholder: 'Поиск по модели или артикулу...',
+    searchPlaceholder: 'Поиск модели или SKU...',
     clearFilters: 'Сбросить',
     allCategories: 'Все',
     categories: {
@@ -428,8 +435,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     heroInteractiveWords: ['забота', 'лёгкость', 'тепло', 'комфорт'],
     heroInteractiveTapHint: 'Нажмите на слово',
     brandTaglines: [
-      'Турецкая ортопедическая обувь',
-      'Анатомия здорового шага · 18–39 EU',
+      'Турецкая ортопедия · 18–39 EU',
+      'Здоровый шаг с первых прогулок',
       'Натуральная кожа и супинатор',
     ],
     wishlistTitle: 'Избранное',
@@ -570,7 +577,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       tights_socks: {
         badge: 'Хлопок и махра',
         title: 'Колготки и носки',
-        subtitle: 'Дышащий турецкий трикотаж в рубчик и тёплые модели до 39 EU',
+        subtitle: 'Турецкий хлопок в рубчик и тёплая махра до 39 EU',
         cta: 'Перейти в раздел',
       },
     },
@@ -597,6 +604,13 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       },
     ],
     scrollToTopLabel: 'Наверх',
+    addToWishlistLabel: 'Добавить в избранное',
+    removeFromWishlistLabel: 'Удалить из избранного',
+    decreaseQtyLabel: 'Уменьшить количество',
+    increaseQtyLabel: 'Увеличить количество',
+    categoriesAriaLabel: 'Категории каталога',
+    materialSpecsTitle: 'Состав и характеристики',
+    footSizeApproxLabel: 'Ориентир по стопе',
   },
   uz: {
     currency: "so'm",
@@ -606,7 +620,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       'Har bir Woopy va Papi juftida anatomik qolip, tabiiy charm va supinator mavjud.',
     heroCtaSize: "Oyoq uzunligi bo'yicha o'lcham",
     heroCtaCatalog: "Kolleksiyani ko'rish",
-    searchPlaceholder: 'Model yoki artikul qidirish...',
+    searchPlaceholder: 'Model yoki SKU qidirish...',
     clearFilters: 'Tozalash',
     allCategories: 'Barchasi',
     categories: {
@@ -777,8 +791,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     heroInteractiveWords: ["g'amxo'rlik", 'yengillik', 'issiqlik', 'qulaylik'],
     heroInteractiveTapHint: "So'zga bosing",
     brandTaglines: [
-      'Turkiya ortopedik bolalar poyabzali',
-      "Sog'lom qadam anatomiyasi · 18–39 EU",
+      'Turkiya ortopediyasi · 18–39 EU',
+      "Ilk qadamlardan sog'lom rivojlanish",
       'Tabiiy charm va supinator',
     ],
     wishlistTitle: 'Saralanganlar',
@@ -919,7 +933,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       tights_socks: {
         badge: 'Paxta va paxmoq',
         title: 'Kolgotki va paypoqlar',
-        subtitle: "39 EU gacha nafas oluvchi Turkiya trikotaji va issiq modellar",
+        subtitle: 'Turkiya paxta trikotaji va issiq modellar 39 EU gacha',
         cta: "Bo'limga o'tish",
       },
     },
@@ -946,5 +960,12 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       },
     ],
     scrollToTopLabel: 'Yuqoriga',
+    addToWishlistLabel: "Sevimlilarga qo'shish",
+    removeFromWishlistLabel: "Sevimlilardan o'chirish",
+    decreaseQtyLabel: 'Soni kamaytirish',
+    increaseQtyLabel: 'Soni oshirish',
+    categoriesAriaLabel: 'Katalog toifalari',
+    materialSpecsTitle: 'Tarkibi va xususiyatlari',
+    footSizeApproxLabel: 'Oyoq uzunligi',
   },
 };

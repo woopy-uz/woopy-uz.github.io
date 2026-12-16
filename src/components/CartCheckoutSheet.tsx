@@ -205,6 +205,7 @@ export function CartCheckoutSheet({
                         <div className="flex items-center gap-2 rounded-xl bg-[var(--bg-linen)] px-1.5 py-1">
                           <button
                             type="button"
+                            aria-label={t.decreaseQtyLabel}
                             onClick={() => updateQty(item.productId, item.euSize, item.qty - 1)}
                             className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--ink-primary)]"
                           >
@@ -215,6 +216,7 @@ export function CartCheckoutSheet({
                           </span>
                           <button
                             type="button"
+                            aria-label={t.increaseQtyLabel}
                             disabled={item.qty >= item.maxStock}
                             onClick={() => updateQty(item.productId, item.euSize, item.qty + 1)}
                             className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--ink-primary)] disabled:opacity-40"
@@ -242,18 +244,18 @@ export function CartCheckoutSheet({
                     return (
                       <div
                         key={acc.id}
-                        className="flex w-[212px] shrink-0 items-center gap-2.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-2"
+                        className="flex w-[258px] shrink-0 items-center gap-2.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-2.5"
                       >
                         <img
                           src={resolveAssetUrl(acc.images[0] || '/demo-shoes/papi-sandal-sand.jpg')}
                           alt={accTitle}
                           className="h-12 w-12 shrink-0 rounded-xl object-cover bg-[#F6F2EA]"
                         />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[12px] font-semibold text-[var(--ink-primary)] truncate">
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="text-[12px] leading-snug font-semibold text-[var(--ink-primary)] line-clamp-2">
                             {accTitle}
                           </div>
-                          <div className="text-[11.5px] font-bold text-[var(--accent-gold)] tabular-nums">
+                          <div className="text-[11.5px] font-bold text-[var(--accent-gold)] tabular-nums whitespace-nowrap">
                             {formatPrice(acc.priceUzs)}
                           </div>
                         </div>

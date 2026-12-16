@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { Order } from '@shared/types';
+import type { Order, ShoeSeason } from '@shared/types';
 import {
   normalizeChildProfiles,
   upsertChildProfileList,
@@ -56,10 +56,13 @@ interface ShopperContextValue {
     name?: string;
     footCm: number;
     euSize: number;
+    season?: ShoeSeason;
   }) => string;
   removeChildProfile: (id: string) => void;
   /** Legacy helper: updates active profile or clears all if null */
-  saveChildProfile: (profile: { footCm: number; euSize: number; name?: string } | null) => void;
+  saveChildProfile: (
+    profile: { footCm: number; euSize: number; name?: string; season?: ShoeSeason } | null,
+  ) => void;
   savedOrders: Order[];
   saveLocalOrder: (order: Order) => void;
   savedCustomer: SavedCustomerInfo;
@@ -219,7 +222,13 @@ export function ShopperProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const upsertChildProfile = useCallback(
-    (incoming: { id?: string; name?: string; footCm: number; euSize: number }): string => {
+    (incoming: {
+      id?: string;
+      name?: string;
+      footCm: number;
+      euSize: number;
+      season?: ShoeSeason;
+    }): string => {
       const result = upsertChildProfileList(profilesRef.current, incoming, 3);
       setChildProfiles(result.profiles);
       setActiveChildId(result.activeId);
@@ -240,7 +249,7 @@ export function ShopperProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const saveChildProfile = useCallback(
-    (profile: { footCm: number; euSize: number; name?: string } | null) => {
+    (profile: { footCm: number; euSize: number; name?: string; season?: ShoeSeason } | null) => {
       if (!profile) {
         setChildProfiles([]);
         setActiveChildId(null);
@@ -255,6 +264,7 @@ export function ShopperProvider({ children }: { children: React.ReactNode }) {
           name: profile.name ?? existingActive?.name ?? '',
           footCm: profile.footCm,
           euSize: profile.euSize,
+          season: profile.season ?? existingActive?.season ?? 'summer',
         },
         3,
       );

@@ -190,9 +190,20 @@ describe('multi-child foot profiles', () => {
     expect(migrated[0]).toMatchObject({ id: 'child-1', footCm: 15.2, euSize: 25 });
   });
 
-  it('supports adding, updating, and capping up to 3 child profiles', () => {
-    const r1 = upsertChildProfileList([], { name: 'Али', footCm: 14.5, euSize: 24 });
-    const r2 = upsertChildProfileList(r1.profiles, { name: 'Малика', footCm: 22.8, euSize: 36 });
+  it('supports adding, updating, season persistence, and capping up to 3 child profiles', () => {
+    const r1 = upsertChildProfileList([], {
+      name: 'Али',
+      footCm: 14.5,
+      euSize: 25,
+      season: 'winter',
+    });
+    expect(r1.profiles[0].season).toBe('winter');
+    const r2 = upsertChildProfileList(r1.profiles, {
+      name: 'Малика',
+      footCm: 22.8,
+      euSize: 36,
+      season: 'summer',
+    });
     const r3 = upsertChildProfileList(r2.profiles, { name: 'Тимур', footCm: 18.0, euSize: 30 });
     expect(r3.profiles).toHaveLength(3);
 
@@ -201,9 +212,10 @@ describe('multi-child foot profiles', () => {
       name: 'Али (вырос)',
       footCm: 15.1,
       euSize: 25,
+      season: 'winter',
     });
     expect(updated.profiles).toHaveLength(3);
-    expect(updated.profiles[0]).toMatchObject({ name: 'Али (вырос)', euSize: 25 });
+    expect(updated.profiles[0]).toMatchObject({ name: 'Али (вырос)', euSize: 25, season: 'winter' });
 
     // Capped at 3 when inserting a 4th
     const r4 = upsertChildProfileList(updated.profiles, { name: 'Четвёртый', footCm: 24.0, euSize: 39 });

@@ -73,12 +73,11 @@ export function EditorialCapsules({
         )}
       </div>
 
-      {/* Mobile stacked full-width editorial cards (zero horizontal drift) -> Desktop asymmetric 5/4/3 row */}
-      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12 md:gap-4">
-        {CAPSULE_SPECS.map((spec, idx) => {
+      {/* Mobile stacked full-width editorial cards -> Desktop balanced 3-column row (zero description clipping) */}
+      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3 md:gap-4">
+        {CAPSULE_SPECS.map((spec) => {
           const copy = t.capsules[spec.id];
           const active = activeCapsule === spec.id;
-          const colClass = idx === 0 ? 'md:col-span-5' : idx === 1 ? 'md:col-span-4' : 'md:col-span-3';
 
           return (
             <button
@@ -88,7 +87,7 @@ export function EditorialCapsules({
                 hapticTap('medium');
                 onSelectCapsule(active ? null : spec.id);
               }}
-              className={`group relative w-full min-w-0 ${colClass} flex items-stretch justify-between gap-3 overflow-hidden rounded-[22px] border p-3.5 md:p-4 text-left transition-all ${
+              className={`group relative w-full min-w-0 flex items-stretch justify-between gap-3 overflow-hidden rounded-[22px] border p-3.5 md:p-4 text-left transition-all ${
                 spec.surfaceClass
               } ${
                 active

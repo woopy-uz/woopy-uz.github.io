@@ -448,7 +448,7 @@ export function StorefrontApp() {
 
           <div className="flex items-center gap-1.5 md:gap-2.5 shrink-0">
             {/* Inline Search Field on Large Desktop (xl+) */}
-            <div className="relative hidden xl:block w-[220px]">
+            <div className="relative hidden xl:block w-[258px]">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]" />
               <input
                 type="search"
@@ -513,6 +513,33 @@ export function StorefrontApp() {
             >
               {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
             </motion.button>
+
+            {/* Compare Button in Header (appears when 1-3 items are selected — zero floating overlap!) */}
+            <AnimatePresence>
+              {compareIds.length > 0 && (
+                <motion.button
+                  type="button"
+                  initial={{ scale: 0.7, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.7, opacity: 0 }}
+                  whileTap={{ scale: 0.92 }}
+                  onClick={() => {
+                    hapticTap('medium');
+                    setCompareOpen(true);
+                  }}
+                  aria-label={`${t.compareButtonLabel} (${compareIds.length})`}
+                  className="relative flex h-8.5 w-8.5 md:h-9 md:w-auto md:px-3 md:gap-1.5 items-center justify-center rounded-full border border-[var(--accent-gold)]/60 bg-[var(--accent-gold-soft)] text-[var(--ink-primary)] hover:border-[var(--accent-gold)] transition-colors"
+                >
+                  <Scale className="h-4 w-4 text-[var(--accent-gold)]" />
+                  <span className="hidden md:inline text-[12px] font-semibold">
+                    {t.compareButtonLabel}
+                  </span>
+                  <span className="absolute -top-1 -right-1 md:static flex h-4 min-w-[16px] md:h-4.5 md:min-w-[18px] items-center justify-center rounded-full bg-[var(--ink-primary)] px-1 text-[9.5px] md:text-[10.5px] font-bold text-white tabular-nums">
+                    {compareIds.length}
+                  </span>
+                </motion.button>
+              )}
+            </AnimatePresence>
 
             <motion.button
               type="button"
@@ -633,7 +660,7 @@ export function StorefrontApp() {
           <HorizontalRibbon
             className="gap-2 md:gap-2.5 px-4 md:px-6 lg:px-8 py-0.5 snap-x snap-mandatory"
             scrollStepPx={240}
-            ariaLabel="Категории каталога"
+            ariaLabel={t.categoriesAriaLabel}
           >
             {CATEGORY_CARDS.map((cat) => {
               const active = category === cat.id;
@@ -875,22 +902,42 @@ export function StorefrontApp() {
               )}
             </div>
 
-            {/* Multi-Child Foot Profiles Bar ("Мои дети") */}
+            {/* Multi-Child Foot Profiles Bar ("Мои дети") — clean 2-row mobile layout, zero cramped pill wrapping */}
             {childProfiles.length > 0 && childProfile && (
-              <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--accent-sage-soft)]/80 border border-[var(--accent-sage)]/25 px-3 md:px-4 py-2 text-[12px] md:text-[12.5px]">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-sage)] shrink-0">
-                  <Ruler className="h-3.5 w-3.5" />
-                  {t.myChildrenLabel}:
-                </span>
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 rounded-2xl bg-[var(--accent-sage-soft)]/80 border border-[var(--accent-sage)]/25 px-3 md:px-4 py-2.5 text-[12px] md:text-[12.5px]">
+                <div className="flex items-center justify-between gap-2 sm:contents">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-sage)] shrink-0">
+                    <Ruler className="h-3.5 w-3.5" />
+                    {t.myChildrenLabel}:
+                  </span>
 
-                <div className="flex flex-wrap items-center gap-1.5 flex-1">
+                  {/* 1-tap toggle filter by active child's EU size */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      hapticTap('light');
+                      setSizeFilter(
+                        sizeFilter === childProfile.euSize ? null : childProfile.euSize,
+                      );
+                    }}
+                    className={`sm:order-last shrink-0 whitespace-nowrap rounded-xl px-2.5 py-1 font-semibold tabular-nums transition-colors ${
+                      sizeFilter === childProfile.euSize
+                        ? 'bg-[var(--ink-primary)] text-white'
+                        : 'bg-white text-[var(--ink-primary)] border border-[var(--border-hairline)] hover:border-[var(--ink-primary)]'
+                    }`}
+                  >
+                    {t.onlyMySizeLabel} ({childProfile.euSize})
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 sm:flex-1">
                   {childProfiles.map((prof, idx) => {
                     const active = prof.id === childProfile.id;
                     const label = prof.name || `${t.defaultChildPrefix} ${idx + 1}`;
                     return (
                       <div
                         key={prof.id}
-                        className={`inline-flex items-center rounded-xl border transition-colors ${
+                        className={`inline-flex shrink-0 items-center rounded-xl border transition-colors ${
                           active
                             ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white shadow-xs'
                             : 'border-[var(--accent-sage)]/30 bg-white/85 text-[var(--ink-primary)] hover:border-[var(--accent-sage)]'
@@ -904,7 +951,7 @@ export function StorefrontApp() {
                               setSizeFilter(prof.euSize);
                             }
                           }}
-                          className="px-2.5 py-1 font-semibold tabular-nums"
+                          className="px-2.5 py-1 font-semibold tabular-nums whitespace-nowrap"
                         >
                           {label} · {prof.euSize} EU
                         </button>
@@ -927,29 +974,13 @@ export function StorefrontApp() {
                     <button
                       type="button"
                       onClick={() => openSizeFinder('calculator', true)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-dashed border-[var(--accent-sage)]/50 bg-white/60 px-2.5 py-1 font-semibold text-[var(--accent-sage)] hover:bg-white transition-colors"
+                      className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-dashed border-[var(--accent-sage)]/50 bg-white/60 px-2.5 py-1 font-semibold text-[var(--accent-sage)] hover:bg-white transition-colors"
                     >
                       <Plus className="h-3 w-3" />
                       {t.addChildLabel}
                     </button>
                   )}
                 </div>
-
-                {/* 1-tap toggle filter by active child's EU size */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    hapticTap('light');
-                    setSizeFilter(sizeFilter === childProfile.euSize ? null : childProfile.euSize);
-                  }}
-                  className={`shrink-0 rounded-xl px-2.5 py-1 font-semibold tabular-nums transition-colors ${
-                    sizeFilter === childProfile.euSize
-                      ? 'bg-[var(--ink-primary)] text-white'
-                      : 'bg-white text-[var(--ink-primary)] border border-[var(--border-hairline)] hover:border-[var(--ink-primary)]'
-                  }`}
-                >
-                  {t.onlyMySizeLabel} ({childProfile.euSize})
-                </button>
               </div>
             )}
           </div>
@@ -967,7 +998,24 @@ export function StorefrontApp() {
               </span>
             </div>
 
-            <div className="flex items-center justify-between md:justify-end gap-2.5">
+            <div className="flex items-center justify-between md:justify-end gap-2 flex-wrap">
+              {compareIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticTap('medium');
+                    setCompareOpen(true);
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink-primary)] px-3 py-1.5 text-[11.5px] md:text-[12px] font-semibold text-white hover:opacity-92 transition-opacity"
+                >
+                  <Scale className="h-3.5 w-3.5 text-[#E6C57A]" />
+                  <span>{t.compareButtonLabel}</span>
+                  <span className="rounded-full bg-[#B58E43] px-1.5 text-[10.5px] font-bold tabular-nums">
+                    {compareIds.length}
+                  </span>
+                </button>
+              )}
+
               <label className="relative inline-flex items-center">
                 <ArrowDownUp className="pointer-events-none absolute left-2.5 h-3 w-3 text-[var(--ink-muted)]" />
                 <select
@@ -1227,33 +1275,7 @@ export function StorefrontApp() {
         </div>
       </footer>
 
-      {/* Floating Compare Pill (appears when user marks 1-3 pairs to compare) */}
-      <AnimatePresence>
-        {compareIds.length > 0 && !anySheetOpen && (
-          <motion.button
-            type="button"
-            initial={{ opacity: 0, y: 18, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 14, scale: 0.92 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-            onClick={() => {
-              hapticTap('medium');
-              setCompareOpen(true);
-            }}
-            className={`fixed left-4 md:left-6 z-28 inline-flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-[0_12px_28px_rgba(28,25,23,0.26)] border border-white/15 hover:opacity-95 transition-all ${
-              totalCount > 0 ? 'bottom-[138px] md:bottom-6' : 'bottom-[78px] md:bottom-6'
-            }`}
-          >
-            <Scale className="h-4 w-4 text-[#E6C57A]" />
-            <span>{t.compareButtonLabel}</span>
-            <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#B58E43] px-1.5 text-[11px] font-bold text-white tabular-nums">
-              {compareIds.length}
-            </span>
-          </motion.button>
-        )}
-      </AnimatePresence>
-
-      {/* Subtle Floating Scroll-to-Top Button */}
+      {/* Subtle Floating Scroll-to-Top Button (strictly spaced above FloatingCartBar with zero overlap) */}
       <AnimatePresence>
         {showScrollTop && !anySheetOpen && (
           <motion.button
@@ -1268,7 +1290,7 @@ export function StorefrontApp() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className={`fixed right-4 md:right-6 z-28 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 backdrop-blur-md text-[var(--ink-primary)] shadow-[0_8px_22px_rgba(28,25,23,0.12)] hover:border-[var(--accent-gold)] transition-all ${
-              totalCount > 0 ? 'bottom-[138px] md:bottom-[86px]' : 'bottom-[78px] md:bottom-6'
+              totalCount > 0 ? 'bottom-[148px] md:bottom-[90px]' : 'bottom-[78px] md:bottom-6'
             }`}
           >
             <ArrowUp className="h-4 w-4" />
@@ -1276,10 +1298,11 @@ export function StorefrontApp() {
         )}
       </AnimatePresence>
 
-      {/* Floating Luxury Cart Pill (bottom-center above mobile nav, bottom-right on tablet/PC) */}
+      {/* Floating Luxury Cart Pill (on Desktop appears only after scrolling past Hero so it never overlaps Hero CTA) */}
       <FloatingCartBar
         settings={settings}
         visible={!anySheetOpen}
+        showOnDesktop={showScrollTop}
         onOpenCart={() => setCartOpen(true)}
       />
 

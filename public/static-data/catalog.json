@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T15:11:19.410Z",
+  "generatedAt": "2026-12-16T16:29:56.803Z",
   "source": "seed",
   "settings": {
     "storeName": "Woopy Papi",
@@ -33,9 +33,7 @@
       "upperMaterialUz": "Sprey 150 ml + yog‘och cho‘tka",
       "liningMaterialRu": "Гипоаллергенная формула для детской обуви",
       "liningMaterialUz": "Bolalar poyabzali uchun gipoallergen tarkib",
-      "orthopedicFeatures": [
-        "natural_leather"
-      ],
+      "orthopedicFeatures": [],
       "images": [
         "/demo-shoes/woopy-care-kit.jpg"
       ],
@@ -48,8 +46,8 @@
           "stockQty": 12
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     },
     {
       "id": 11,
@@ -68,9 +66,7 @@
       "upperMaterialUz": "85% organik paxta, 15% elastan",
       "liningMaterialRu": "Дышащая вязка в рубчик",
       "liningMaterialUz": "Nafas oluvchi elastik to‘qima",
-      "orthopedicFeatures": [
-        "flex_sole"
-      ],
+      "orthopedicFeatures": [],
       "images": [
         "/demo-shoes/papi-socks-set.jpg"
       ],
@@ -108,8 +104,8 @@
           "stockQty": 3
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     },
     {
       "id": 10,
@@ -128,9 +124,7 @@
       "upperMaterialUz": "85% qalin mahrali paxta, 15% elastan",
       "liningMaterialRu": "Мягкая тёплая махра внутри",
       "liningMaterialUz": "Ichki yumshoq issiq mahra",
-      "orthopedicFeatures": [
-        "flex_sole"
-      ],
+      "orthopedicFeatures": [],
       "images": [
         "/demo-shoes/papi-socks-set.jpg"
       ],
@@ -168,8 +162,8 @@
           "stockQty": 3
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     },
     {
       "id": 9,
@@ -188,9 +182,7 @@
       "upperMaterialUz": "82% Turkiya paxtasi, 15% poliamid, 3% elastan",
       "liningMaterialRu": "Эластичный рубчик, плоский шов",
       "liningMaterialUz": "Elastik to‘qima, tekis chok",
-      "orthopedicFeatures": [
-        "flex_sole"
-      ],
+      "orthopedicFeatures": [],
       "images": [
         "/demo-shoes/papi-socks-set.jpg"
       ],
@@ -228,8 +220,8 @@
           "stockQty": 3
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     },
     {
       "id": 8,
@@ -248,9 +240,7 @@
       "upperMaterialUz": "85% organik paxta, 15% elastan",
       "liningMaterialRu": "Мягкая бесшовная вязка",
       "liningMaterialUz": "Yumshoq choksiz to‘qima",
-      "orthopedicFeatures": [
-        "flex_sole"
-      ],
+      "orthopedicFeatures": [],
       "images": [
         "/demo-shoes/papi-socks-set.jpg"
       ],
@@ -288,8 +278,8 @@
           "stockQty": 3
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     },
     {
       "id": 7,
@@ -365,8 +355,8 @@
           "stockQty": 2
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     },
     {
       "id": 6,
@@ -463,8 +453,8 @@
           "stockQty": 1
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     },
     {
       "id": 5,
@@ -531,8 +521,8 @@
           "stockQty": 1
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     },
     {
       "id": 4,
@@ -629,8 +619,8 @@
           "stockQty": 2
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     },
     {
       "id": 3,
@@ -727,8 +717,8 @@
           "stockQty": 1
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     },
     {
       "id": 2,
@@ -795,8 +785,8 @@
           "stockQty": 2
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     },
     {
       "id": 1,
@@ -863,8 +853,8 @@
           "stockQty": 3
         }
       ],
-      "createdAt": "2026-12-16 15:11:19",
-      "updatedAt": "2026-12-16 15:11:19"
+      "createdAt": "2026-12-16 16:29:56",
+      "updatedAt": "2026-12-16 16:29:56"
     }
   ]
 }

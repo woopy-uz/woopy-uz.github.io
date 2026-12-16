@@ -156,7 +156,7 @@ export function NewsStoriesBar({ onAction }: NewsStoriesBarProps) {
             <Sparkles className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
             <span>{t.newsStripTitle}</span>
           </div>
-          <span className="text-[11px] md:text-[12px] text-[var(--ink-muted)]">{t.swipeHintLabel}</span>
+          <span className="md:hidden text-[11px] text-[var(--ink-muted)]">{t.swipeHintLabel}</span>
         </div>
 
         <HorizontalRibbon

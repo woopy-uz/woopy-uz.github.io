@@ -158,23 +158,26 @@ export function CompareSheet({
                             )}
                           </div>
 
-                          {/* Orthopedic features */}
-                          <div className="mt-2.5 pt-2.5 border-t border-[var(--border-hairline)] space-y-1.5">
-                            <div className="text-[10.5px] font-medium text-[var(--ink-muted)]">
-                              {t.compareRows.ortho}
-                            </div>
-                            <div className="flex flex-wrap gap-1">
-                              {product.orthopedicFeatures.map((feat) => (
-                                <span
-                                  key={feat}
-                                  className="inline-flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--ink-secondary)]"
-                                >
-                                  <ShieldCheck className="h-3 w-3 text-[var(--accent-sage)] shrink-0" />
-                                  {t.orthoFeatures[feat] ?? feat}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
+                          {/* Orthopedic features (only for footwear / orthopedic insoles with relevant tags) */}
+                          {product.category !== 'tights_socks' &&
+                            product.orthopedicFeatures.length > 0 && (
+                              <div className="mt-2.5 pt-2.5 border-t border-[var(--border-hairline)] space-y-1.5">
+                                <div className="text-[10.5px] font-medium text-[var(--ink-muted)]">
+                                  {t.compareRows.ortho}
+                                </div>
+                                <div className="flex flex-wrap gap-1">
+                                  {product.orthopedicFeatures.map((feat) => (
+                                    <span
+                                      key={feat}
+                                      className="inline-flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--ink-secondary)]"
+                                    >
+                                      <ShieldCheck className="h-3 w-3 text-[var(--accent-sage)] shrink-0" />
+                                      {t.orthoFeatures[feat] ?? feat}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
 
                           {/* Materials */}
                           <div className="mt-2.5 pt-2.5 border-t border-[var(--border-hairline)] space-y-1.5">

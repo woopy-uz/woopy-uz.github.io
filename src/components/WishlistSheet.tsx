@@ -151,7 +151,7 @@ export function WishlistSheet({
                         toggleFavorite(product.id);
                         showToast({ title: t.removedFromWishlist, subtitle: title });
                       }}
-                      aria-label={t.removedFromWishlist}
+                      aria-label={t.removeFromWishlistLabel}
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-[#B42318]"
                     >
                       <Trash2 className="h-4 w-4" />

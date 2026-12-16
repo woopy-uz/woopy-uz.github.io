@@ -7,7 +7,7 @@ export function ToastBanner() {
   const { toast, dismissToast } = useShopper();
 
   return (
-    <div className="pointer-events-none fixed top-3 left-1/2 z-[60] w-full max-w-[464px] -translate-x-1/2 px-3 md:top-5 md:left-auto md:right-6 md:translate-x-0 md:max-w-[400px] md:px-0">
+    <div className="pointer-events-none fixed top-3 left-1/2 z-[60] w-full max-w-[420px] -translate-x-1/2 px-3 md:top-auto md:bottom-6 md:left-1/2 md:right-auto md:-translate-x-1/2 md:max-w-[440px] md:px-0">
       <AnimatePresence mode="wait">
         {toast && (
           <motion.div
@@ -31,7 +31,7 @@ export function ToastBanner() {
             )}
 
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-semibold text-[var(--ink-primary)] truncate">
+              <div className="text-[12.5px] sm:text-[13px] font-semibold leading-snug text-[var(--ink-primary)]">
                 {toast.title}
               </div>
               {toast.subtitle && (

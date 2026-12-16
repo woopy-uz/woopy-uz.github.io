@@ -238,9 +238,19 @@ export function ProductDetailSheet({
 
   const telegramHref = buildTelegramUrl(settings?.telegramManager ?? '@woopypapi_manager', askText);
 
-  // Compute live insole & child foot fit margin
+  const isFootwear =
+    product !== null &&
+    product.category !== 'accessories' &&
+    product.category !== 'tights_socks';
+
+  // Compute live insole & child foot fit margin (footwear only — not socks/tights or care kits)
   const fitEvaluation = (() => {
-    if (!currentSizeObj || currentSizeObj.euSize === 0 || currentSizeObj.insoleCm <= 0) {
+    if (
+      !isFootwear ||
+      !currentSizeObj ||
+      currentSizeObj.euSize === 0 ||
+      currentSizeObj.insoleCm <= 0
+    ) {
       return null;
     }
     const insolePct = Math.min(100, Math.max(24, ((currentSizeObj.insoleCm - 10) / 16) * 100));
@@ -272,8 +282,8 @@ export function ProductDetailSheet({
     >
       {product && (
         <>
-          {/* Top-right floating actions: Share, Wishlist Heart, Close */}
-          <div className="absolute top-3.5 right-3.5 z-30 flex items-center gap-1.5">
+          {/* Mobile floating actions over photo (desktop uses dedicated non-overlapping header strip) */}
+          <div className="md:hidden absolute top-3.5 right-3.5 z-30 flex items-center gap-1.5">
             <motion.button
               type="button"
               whileTap={{ scale: 0.88 }}
@@ -295,7 +305,7 @@ export function ProductDetailSheet({
                   image: images[0],
                 });
               }}
-              aria-label={favored ? t.removedFromWishlist : t.addedToWishlist}
+              aria-label={favored ? t.removeFromWishlistLabel : t.addToWishlistLabel}
               aria-pressed={favored}
               className={`flex h-9 w-9 items-center justify-center rounded-full shadow-xs border transition-colors ${
                 favored
@@ -533,12 +543,65 @@ export function ProductDetailSheet({
                 </AnimatePresence>
               </div>
 
-              {/* Right Column on Desktop (scrollable content + pinned footer) */}
+              {/* Right Column on Desktop (dedicated top action strip + scrollable content + pinned footer) */}
               <div className="md:flex md:flex-col md:h-full md:overflow-hidden">
-                <div className="px-4 pt-4 pb-6 md:px-6 md:pt-14 md:pb-5 md:flex-1 md:overflow-y-auto space-y-5">
+                <div className="hidden md:flex shrink-0 items-center justify-between gap-2 px-6 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+                  <div className="flex items-center gap-2 text-[12px] text-[var(--ink-muted)] min-w-0">
+                    <span className="truncate">
+                      {product.line} · {t.categories[product.category]}
+                    </span>
+                    <span className="tabular-nums shrink-0 text-[var(--ink-secondary)] font-medium">
+                      {product.sku}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.88 }}
+                      onClick={handleShare}
+                      aria-label={t.shareModelLabel}
+                      className="flex h-8.5 w-8.5 items-center justify-center rounded-full bg-[var(--bg-canvas)] text-[var(--ink-primary)] border border-[var(--border-hairline)] hover:border-[var(--accent-gold)]"
+                    >
+                      <Share2 className="h-4 w-4" />
+                    </motion.button>
+
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.85 }}
+                      onClick={() => {
+                        const added = toggleFavorite(product.id);
+                        showToast({
+                          title: added ? t.addedToWishlist : t.removedFromWishlist,
+                          subtitle: title,
+                          image: images[0],
+                        });
+                      }}
+                      aria-label={favored ? t.removeFromWishlistLabel : t.addToWishlistLabel}
+                      aria-pressed={favored}
+                      className={`flex h-8.5 w-8.5 items-center justify-center rounded-full border transition-colors ${
+                        favored
+                          ? 'bg-white border-[#D65A62]/35 text-[#D65A62]'
+                          : 'bg-[var(--bg-canvas)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[#D65A62]/40'
+                      }`}
+                    >
+                      <Heart className={`h-4 w-4 ${favored ? 'fill-[#D65A62]' : ''}`} />
+                    </motion.button>
+
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      aria-label="Close"
+                      className="flex h-8.5 w-8.5 items-center justify-center rounded-full bg-[var(--bg-linen)] text-[var(--ink-primary)] hover:bg-[var(--bg-linen-deep)]"
+                    >
+                      <X className="h-4.5 w-4.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="px-4 pt-4 pb-8 md:px-6 md:pt-5 md:pb-8 md:flex-1 md:overflow-y-auto space-y-5">
                   {/* Header + Price with/without discount */}
                   <div>
-                    <div className="flex items-center justify-between text-[12px] text-[var(--ink-muted)]">
+                    <div className="flex md:hidden items-center justify-between text-[12px] text-[var(--ink-muted)]">
                       <span>
                         {product.line} · {t.categories[product.category]}
                       </span>
@@ -690,7 +753,7 @@ export function ProductDetailSheet({
                             <strong className="text-[var(--ink-primary)]">{t.oneSizeLabel}</strong>
                           ) : (
                             <>
-                              {t.insoleLabel}:{' '}
+                              {isFootwear ? t.insoleLabel : t.footSizeApproxLabel}:{' '}
                               <strong className="text-[var(--ink-primary)]">
                                 {currentSizeObj.insoleCm} {t.cmUnit}
                               </strong>
@@ -725,14 +788,14 @@ export function ProductDetailSheet({
                     </p>
                   )}
 
-                  {/* Interactive Orthopedic Passport (tapping chips zooms photo & shows details!) */}
+                  {/* Interactive Orthopedic Passport (shoes) or Material Specs (tights/socks/accessories) */}
                   <div className="rounded-2xl bg-[var(--bg-linen)] p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[var(--ink-primary)]">
                         <ShieldCheck className="h-4 w-4 text-[var(--accent-sage)]" />
-                        {t.productPassportTitle}
+                        {isFootwear ? t.productPassportTitle : t.materialSpecsTitle}
                       </div>
-                      {product.orthopedicFeatures.length > 0 && (
+                      {isFootwear && product.orthopedicFeatures.length > 0 && (
                         <span className="text-[10.5px] font-medium text-[var(--ink-muted)]">
                           {t.orthoPassportTapHint}
                         </span>
@@ -750,7 +813,7 @@ export function ProductDetailSheet({
                       </div>
                     </div>
 
-                    {product.orthopedicFeatures.length > 0 && (
+                    {isFootwear && product.orthopedicFeatures.length > 0 && (
                       <div className="space-y-2">
                         <div className="flex flex-wrap gap-1.5">
                           {product.orthopedicFeatures.map((feat) => {

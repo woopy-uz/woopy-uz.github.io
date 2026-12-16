@@ -127,11 +127,15 @@ export function SmartPickerSheet({
       {/* Step progress indicator + Back action */}
       <div className="px-4 pt-3 space-y-2">
         <div className="flex gap-1.5">
-          {[1, 2, 3, 4].map((s) => (
+          {[1, 2, 3].map((s) => (
             <div
               key={s}
               className={`h-1 flex-1 rounded-full transition-colors ${
-                s <= step ? 'bg-[var(--accent-gold)]' : 'bg-[var(--bg-linen-deep)]'
+                step === 4
+                  ? 'bg-[var(--accent-sage)]'
+                  : s <= step
+                    ? 'bg-[var(--accent-gold)]'
+                    : 'bg-[var(--bg-linen-deep)]'
               }`}
             />
           ))}

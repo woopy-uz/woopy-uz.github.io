@@ -1,11 +1,12 @@
 import { getDiscountInfo } from '@shared/discount';
-import type { Product, ShoeCategory } from '@shared/types';
+import type { Product, ShoeCategory, ShoeSeason } from '@shared/types';
 
 export interface ChildFootProfile {
   id: string;
   name: string;
   footCm: number;
   euSize: number;
+  season?: ShoeSeason;
 }
 
 export type CapsuleId = 'first_steps' | 'school_teen' | 'tights_socks';
@@ -165,6 +166,10 @@ export function normalizeChildProfiles(
         name: typeof item.name === 'string' ? item.name.trim() : '',
         footCm: item.footCm,
         euSize: item.euSize,
+        season:
+          item.season === 'summer' || item.season === 'demi' || item.season === 'winter'
+            ? item.season
+            : 'summer',
       }));
     if (valid.length > 0) return valid;
   }
@@ -192,15 +197,22 @@ export function normalizeChildProfiles(
  */
 export function upsertChildProfileList(
   list: ChildFootProfile[],
-  incoming: { id?: string; name?: string; footCm: number; euSize: number },
+  incoming: { id?: string; name?: string; footCm: number; euSize: number; season?: ShoeSeason },
   maxProfiles = 3,
 ): { profiles: ChildFootProfile[]; activeId: string } {
   const trimmedName = (incoming.name ?? '').trim().slice(0, 24);
+  const season: ShoeSeason = incoming.season ?? 'summer';
   if (incoming.id && list.some((p) => p.id === incoming.id)) {
     return {
       profiles: list.map((p) =>
         p.id === incoming.id
-          ? { ...p, name: trimmedName, footCm: incoming.footCm, euSize: incoming.euSize }
+          ? {
+              ...p,
+              name: trimmedName,
+              footCm: incoming.footCm,
+              euSize: incoming.euSize,
+              season,
+            }
           : p,
       ),
       activeId: incoming.id,
@@ -213,6 +225,7 @@ export function upsertChildProfileList(
     name: trimmedName,
     footCm: incoming.footCm,
     euSize: incoming.euSize,
+    season,
   };
 
   if (list.length >= maxProfiles) {
